@@ -1,10 +1,9 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Clock, MapPin, Phone, Globe, Instagram, AlertTriangle, Search } from "lucide-react";
+import { MapPin, Phone, Globe, Instagram, Search } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { DatestampPill } from "@/components/DatestampPill";
 import { EditorialHeading } from "@/components/EditorialHeading";
 import { useHappyHours } from "@/hooks/useHappyHours";
