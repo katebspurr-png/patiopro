@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, Shield, Beer } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Link } from "react-router-dom";
