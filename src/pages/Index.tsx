@@ -10,6 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { PatioMap } from "@/components/PatioMap";
 import { PatioCard } from "@/components/PatioCard";
+import { PatioRow } from "@/components/PatioRow";
 import { Header } from "@/components/Header";
 import { TimeOfDayToggle } from "@/components/TimeOfDayToggle";
 import { BestRightNowPanel } from "@/components/BestRightNowPanel";
@@ -189,6 +190,18 @@ const Index = () => {
           >
             <div className="w-10 h-1.5 rounded-full bg-white/20" />
           </button>
+
+          {/* Editorial drawer header */}
+          <div className="flex justify-between items-baseline px-3.5 pb-1.5 border-b border-border">
+            <span className="font-display italic font-black text-[18px] text-foreground">
+              {drawerExpanded ? "All patios" : "Best right now"}
+            </span>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {filteredPatios.length} {filteredPatios.length === 1 ? "patio" : "patios"}
+            </span>
+          </div>
+
+
 
           {drawerExpanded ? (
             /* Expanded state */
