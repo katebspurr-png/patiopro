@@ -20,14 +20,14 @@ const STEPS: Step[] = [
     white: "Find the sun.",
     acid: "in Halifax.",
     body:
-      "PatioPro tracks every patio in the city so you always know where the sun is — right now, this evening, all weekend.",
+      "PatioPro tracks every patio in Halifax. You always know where the sun is — right now, this evening, all weekend.",
     cta: "Start →",
   },
   {
     stamp: "Your taste",
     white: "When do you",
     acid: "patio?",
-    body: "We'll rank picks for the part of the day you're most likely to go.",
+    body: "We'll rank picks for when you're out.",
     pillsLabel: "Pick one (or all)",
     pills: ["Morning", "Midday", "Afternoon", "Evening"],
     cta: "Next →",
@@ -37,8 +37,8 @@ const STEPS: Step[] = [
     white: "Reports from",
     acid: "the crowd.",
     body:
-      "Anyone can drop a quick sun check while they're out. The more reports, the sharper the picks.",
-    cta: "Let's go →",
+      "Anyone drops a quick sun check while they're out. The more reports, the sharper the picks.",
+    cta: "OPEN PATIOPRO →",
   },
 ];
 

@@ -60,6 +60,15 @@ export default function HappyHours() {
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();
 
+  const tabCounts = useMemo(() => {
+    if (!happyHours) return { live: 0, soon: 0, all: 0 };
+    return {
+      live: happyHours.filter(h => classifyHappyHour(h, nowMin) === "live").length,
+      soon: happyHours.filter(h => classifyHappyHour(h, nowMin) === "soon").length,
+      all: happyHours.length,
+    };
+  }, [happyHours, nowMin]);
+
   const neighborhoods = useMemo(() => {
     if (!happyHours) return [];
     const hoods = new Set(happyHours.map(h => h.neighborhood).filter(Boolean) as string[]);
@@ -95,7 +104,10 @@ export default function HappyHours() {
           <DatestampPill className="mb-3">🍻 Halifax · Deals</DatestampPill>
           <EditorialHeading as="h1" white="Happy" acid="Hour." />
           <p className="font-mono text-[11px] text-muted-foreground mt-2 tracking-[0.1em]">
-            {happyHours?.length ?? 0} VENUES
+            {tab === "live" ? `${tabCounts.live} LIVE NOW` : tab === "soon" ? `${tabCounts.soon} STARTING SOON` : `${tabCounts.all} THIS WEEK`}
+          </p>
+          <p className="font-body text-[13px] text-muted-foreground mt-1">
+            Deals on patios. Live now, sorted by sun.
           </p>
         </div>
 
@@ -120,7 +132,7 @@ export default function HappyHours() {
         <div className="relative mb-3">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search venues, deals, neighborhoods..."
+            placeholder="search a venue, deal, neighborhood…"
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="pl-9"
@@ -148,9 +160,16 @@ export default function HappyHours() {
         </div>
 
         {isLoading ? (
-          <div className="text-center py-12 text-muted-foreground">Loading happy hours...</div>
+          <div className="text-center py-12 text-muted-foreground">Fetching deals...</div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">No matching venues found</div>
+          <div className="text-center py-12">
+            <p className="text-muted-foreground font-display italic font-bold text-lg">
+              {tab === "live" ? "Nothing live yet." : "Nothing here."}
+            </p>
+            {tab === "live" && (
+              <p className="text-muted-foreground text-sm mt-1">Most patios open their deals around 4pm.</p>
+            )}
+          </div>
         ) : (
           <div className="flex flex-col gap-2.5">
             {filtered.map((hh, idx) => {
