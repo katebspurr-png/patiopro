@@ -360,6 +360,66 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_list_patios: {
+        Row: {
+          added_at: string
+          list_id: string
+          patio_id: string
+        }
+        Insert: {
+          added_at?: string
+          list_id: string
+          patio_id: string
+        }
+        Update: {
+          added_at?: string
+          list_id?: string
+          patio_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_list_patios_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "saved_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_list_patios_patio_id_fkey"
+            columns: ["patio_id"]
+            isOneToOne: false
+            referencedRelation: "patios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_lists: {
+        Row: {
+          accent_color: string
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accent_color?: string
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accent_color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sun_checks: {
         Row: {
           created_at: string

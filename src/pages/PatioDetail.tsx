@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, MapPin, Phone, Globe, Instagram, Clock, Navigation, Sun, Wind, Droplets, Heart } from "lucide-react";
 import { DatestampPill } from "@/components/DatestampPill";
 import { TodaysSunBars } from "@/components/TodaysSunBars";
 import { useIsFavorite } from "@/hooks/useFavorites";
+import { SaveToCollectionSheet } from "@/components/SaveToCollectionSheet";
+import { useAllListPatios } from "@/hooks/useSavedLists";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { SunStatusBadge } from "@/components/SunStatusBadge";
@@ -32,6 +35,10 @@ export default function PatioDetail() {
   const { resolvedTime } = useTimeOfDay();
   const { isFavorite, isLoggedIn, toggle: toggleFavorite, isToggling } = useIsFavorite(id);
   const { data: happyHour } = useHappyHourByPatioId(id);
+  const { data: allListItems } = useAllListPatios();
+  const [saveSheetOpen, setSaveSheetOpen] = useState(false);
+  const isInAnyList = !!(id && allListItems?.some((it) => it.patio_id === id));
+  const heartFilled = isInAnyList || isFavorite;
   
   const isLoading = patioLoading || reportsLoading;
   
@@ -101,11 +108,17 @@ export default function PatioDetail() {
           <div className="flex items-center gap-2">
             <button
               className={iconBtnClass}
-              onClick={() => toggleFavorite()}
-              disabled={isToggling}
-              title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+              onClick={() => setSaveSheetOpen(true)}
+              title="Save to a collection"
             >
-              <Heart className={cn("h-4 w-4 transition-colors", isFavorite ? "fill-primary text-primary" : "text-foreground")} />
+              <Heart
+                className={cn("h-4 w-4 transition-colors")}
+                style={
+                  heartFilled
+                    ? { color: "#e8ff00", fill: "#e8ff00" }
+                    : undefined
+                }
+              />
             </button>
             {patio.address && (
               <button
@@ -439,6 +452,13 @@ export default function PatioDetail() {
           DROP A SUN REPORT →
         </button>
       </div>
+
+      <SaveToCollectionSheet
+        open={saveSheetOpen}
+        onClose={() => setSaveSheetOpen(false)}
+        patioId={patio.id}
+        patioName={patio.name}
+      />
     </div>
   );
 }
