@@ -324,7 +324,7 @@ export default function PatioDetail() {
         <div className="px-5 py-4 border-b border-border">
           <div className="flex flex-wrap gap-1.5">
             {patio.tags.map((tag) => (
-              <span key={tag} className="text-xs px-3 py-1.5 rounded-md font-medium bg-foreground text-background">
+              <span key={tag} className="label-caps text-[10px] px-3 py-1.5 rounded-pill bg-primary text-primary-foreground -rotate-1 inline-block">
                 {tag.replace("_", " ")}
               </span>
             ))}

@@ -5,6 +5,8 @@ import { Header } from "@/components/Header";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { DatestampPill } from "@/components/DatestampPill";
+import { EditorialHeading } from "@/components/EditorialHeading";
 import { useHappyHours } from "@/hooks/useHappyHours";
 
 export default function HappyHours() {
@@ -35,10 +37,11 @@ export default function HappyHours() {
     <div className="min-h-screen bg-background">
       <Header />
       <div className="px-4 py-4 max-w-2xl mx-auto">
-        <div className="mb-4">
-          <h1 className="text-2xl font-display font-bold text-foreground">🍻 Happy Hours</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {happyHours?.length ?? 0} venues in Halifax
+        <div className="mb-5">
+          <DatestampPill className="mb-3">Halifax Now · Deals</DatestampPill>
+          <EditorialHeading as="h1" white="Happy" acid="Hour." />
+          <p className="text-sm text-muted-foreground mt-2 font-mono label-caps">
+            {happyHours?.length ?? 0} venues
           </p>
         </div>
 
