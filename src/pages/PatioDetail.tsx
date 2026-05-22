@@ -62,7 +62,7 @@ export default function PatioDetail() {
           <ChevronLeft className="h-5 w-5" />
           Back
         </button>
-        <p className="text-center text-muted-foreground mt-8">Patio not found.</p>
+        <p className="text-center text-muted-foreground mt-8">Not in our pages.</p>
       </div>
     );
   }
@@ -205,13 +205,13 @@ export default function PatioDetail() {
         {/* Info strip — Best time / Profile */}
         <div className="flex mt-5 border border-border">
           <div className="flex-1 p-3 border-r border-border">
-            <p className="label-caps text-[9px] text-muted-foreground mb-1">Best time</p>
+            <p className="label-caps text-[9px] text-muted-foreground mb-1">When it's good</p>
             <p className="font-display italic font-bold text-[14px] text-foreground leading-tight">
               {patio.best_time_to_visit || "Check recent visits"}
             </p>
           </div>
           <div className="flex-1 p-3">
-            <p className="label-caps text-[9px] text-muted-foreground mb-1">Profile</p>
+            <p className="label-caps text-[9px] text-muted-foreground mb-1">Sun habit</p>
             <p className="font-display italic font-bold text-[14px] text-foreground leading-tight">
               {patio.sun_score_reason || patio.sun_notes || "—"}
             </p>
@@ -392,11 +392,12 @@ export default function PatioDetail() {
 
       {/* Recent Reports */}
       <div className="px-5 py-4 border-b border-border">
-        <p className="text-[11px] uppercase tracking-wider font-bold mb-3 text-foreground">Recent reports</p>
+        <p className="text-[11px] uppercase tracking-wider font-bold mb-3 text-foreground">From the crowd</p>
         {recentReports.length === 0 ? (
           <div className="flex flex-col items-center py-6">
             <Sun className="h-8 w-8 mb-2 text-primary" />
-            <p className="text-sm text-muted-foreground">No reports yet. Be the first!</p>
+            <p className="text-sm text-muted-foreground">No reports yet.</p>
+            <p className="text-xs text-muted-foreground mt-1">Be the first set of eyes on this patio.</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -432,7 +433,7 @@ export default function PatioDetail() {
             transition: "all 0.2s ease",
           }}
         >
-          ADD A SUN REPORT →
+          DROP A SUN REPORT →
         </button>
       </div>
     </div>
