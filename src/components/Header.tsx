@@ -151,6 +151,56 @@ export function Header() {
 
         </div>
       </div>
+
+      {weather && (
+        <div className="px-4 pb-2">
+          <button
+            type="button"
+            onClick={() => setPillOpen((v) => !v)}
+            className="w-full flex items-center justify-between gap-2 text-left transition-colors hover:bg-white/5"
+            style={{
+              background: "#040A14",
+              border: "1px solid rgba(255,255,255,0.07)",
+              borderLeft: `3px solid ${leadColor}`,
+              padding: "8px 12px",
+            }}
+            aria-expanded={pillOpen}
+          >
+            <span className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground truncate">
+              <span className="text-foreground">{weather.temperature}°C</span>
+              <span className="mx-1.5 opacity-60">·</span>
+              <span className="uppercase">{weatherLabel}</span>
+              <span className="mx-1.5 opacity-60">·</span>
+              {weather.windSpeed} KM/H WIND
+              <span className="mx-1.5 opacity-60">·</span>
+              UV {Math.round(weather.uvIndex)}
+              {sunset && (
+                <>
+                  <span className="mx-1.5 opacity-60">·</span>
+                  SUNSET {sunset}
+                </>
+              )}
+            </span>
+            <ChevronDown
+              className="h-3.5 w-3.5 text-muted-foreground shrink-0 transition-transform"
+              style={{ transform: pillOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+            />
+          </button>
+
+          {pillOpen && (
+            <div
+              style={{
+                background: "#040A14",
+                border: "1px solid rgba(255,255,255,0.07)",
+                borderTop: "none",
+              }}
+            >
+              <HourlyForecast />
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 }
+
