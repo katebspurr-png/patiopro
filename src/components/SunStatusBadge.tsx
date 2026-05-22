@@ -1,4 +1,3 @@
-import { Sun, CloudSun, Cloud } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SunStatus, ConfidenceLevel } from "@/types/patio";
 
@@ -11,39 +10,36 @@ interface SunStatusBadgeProps {
 
 const statusConfig = {
   sunny: {
-    icon: Sun,
     label: "Sunny",
-    className: "bg-sunny text-sunny-foreground",
+    dot: "bg-sunny glow-acid",
+    text: "text-sunny",
   },
   part_shade: {
-    icon: CloudSun,
     label: "Mixed",
-    className: "bg-mixed text-mixed-foreground",
+    dot: "bg-mixed glow-mixed",
+    text: "text-mixed",
   },
   shaded: {
-    icon: Cloud,
     label: "Shaded",
-    className: "bg-shaded text-shaded-foreground",
+    dot: "bg-shaded glow-shaded",
+    text: "text-shaded",
   },
   unknown: {
-    icon: CloudSun,
     label: "Unknown",
-    className: "bg-muted text-muted-foreground",
+    dot: "bg-muted-foreground",
+    text: "text-muted-foreground",
   },
 };
 
 const sizeConfig = {
-  sm: "h-5 px-2 text-xs gap-1",
-  md: "h-7 px-3 text-sm gap-1.5",
-  lg: "h-9 px-4 text-base gap-2",
+  sm: { dot: "h-1.5 w-1.5", text: "text-[10px]" },
+  md: { dot: "h-2 w-2", text: "text-xs" },
+  lg: { dot: "h-2.5 w-2.5", text: "text-sm" },
 };
 
-const iconSizeConfig = {
-  sm: "h-3 w-3",
-  md: "h-4 w-4",
-  lg: "h-5 w-5",
-};
-
+/**
+ * Night Edition: glowing colored dot + uppercase Space Grotesk label.
+ */
 export function SunStatusBadge({
   status,
   confidence,
@@ -51,30 +47,42 @@ export function SunStatusBadge({
   showLabel = true,
 }: SunStatusBadgeProps) {
   const config = statusConfig[status];
-  const Icon = config.icon;
-  
+  const s = sizeConfig[size];
+
   return (
-    <div className="flex items-center gap-1.5">
-      <span
-        className={cn(
-          "inline-flex items-center rounded-full font-medium",
-          config.className,
-          sizeConfig[size]
+    <div className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className={cn(
+            "inline-block rounded-full",
+            config.dot,
+            s.dot,
+            status === "sunny" && "animate-pp-pulse"
+          )}
+        />
+        {showLabel && (
+          <span
+            className={cn(
+              "label-caps font-semibold",
+              config.text,
+              s.text
+            )}
+          >
+            {config.label}
+          </span>
         )}
-      >
-        <Icon className={cn(iconSizeConfig[size], status === "sunny" && "animate-pulse-sunny")} />
-        {showLabel && <span>{config.label}</span>}
       </span>
       {confidence && (
         <span
           className={cn(
-            "text-xs px-1.5 py-0.5 rounded-full",
-            confidence === "high" && "bg-confidence-high/20 text-confidence-high",
-            confidence === "medium" && "bg-confidence-medium/20 text-confidence-medium",
-            confidence === "low" && "bg-confidence-low/20 text-muted-foreground"
+            "font-mono uppercase tracking-[0.1em]",
+            s.text,
+            confidence === "high" && "text-primary",
+            confidence === "medium" && "text-mixed",
+            confidence === "low" && "text-muted-foreground"
           )}
         >
-          {confidence === "high" ? "High" : confidence === "medium" ? "Med" : "Low"}
+          · {confidence === "high" ? "High" : confidence === "medium" ? "Med" : "Low"}
         </span>
       )}
     </div>
