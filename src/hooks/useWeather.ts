@@ -164,6 +164,9 @@ export function getWeatherNote(w: Pick<WeatherData, "temperature" | "weatherCode
   }
   if (t < 24) return "patio weather, finally";
   return "shorts weather — find some shade";
+}
+
+
 
 
 /**
