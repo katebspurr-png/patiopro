@@ -369,7 +369,20 @@ export default function PatioDetail() {
         <div className="px-5 py-4 border-b border-border">
           <div className="flex flex-wrap gap-1.5">
             {patio.tags.map((tag) => (
-              <span key={tag} className="label-caps text-[10px] px-3 py-1.5 rounded-pill bg-primary text-primary-foreground -rotate-1 inline-block">
+              <span
+                key={tag}
+                className="px-3 py-1.5 rounded-pill inline-block"
+                style={{
+                  border: "1px solid rgba(232,255,0,0.3)",
+                  background: "rgba(232,255,0,0.08)",
+                  color: "#38BDF8",
+                  fontFamily: "'Space Grotesk', sans-serif",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.08em",
+                  fontSize: "10px",
+                  fontWeight: 700,
+                }}
+              >
                 {tag.replace("_", " ")}
               </span>
             ))}
@@ -408,9 +421,18 @@ export default function PatioDetail() {
       <div className="px-5 py-5">
         <button
           onClick={() => navigate(`/report?patio=${patio.id}`)}
-          className="w-full transition-colors bg-primary text-primary-foreground label-caps text-sm font-bold h-[52px] shadow-acid-sm hover:bg-primary/90"
+          className="w-full label-caps font-bold h-[56px] border-2"
+          style={{
+            background: "#e8ff00",
+            color: "#000",
+            borderColor: "#e8ff00",
+            boxShadow: "4px 4px 0 rgba(232,255,0,0.4)",
+            letterSpacing: "0.14em",
+            fontSize: "13px",
+            transition: "all 0.2s ease",
+          }}
         >
-          Add a sun report
+          ADD A SUN REPORT →
         </button>
       </div>
     </div>

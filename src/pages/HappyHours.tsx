@@ -157,8 +157,15 @@ export default function HappyHours() {
               // alternate accent: acid / sky / mixed
               const accents = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--mixed))"];
               const accent = accents[idx % accents.length];
-              // True "live now" — actually within the time range
-              const isLive = classifyHappyHour(hh, nowMin) === "live";
+              const range = parseTimeRange(hh.time_range);
+              const isLive = range ? (nowMin >= range[0] && nowMin < range[1]) : false;
+              const minutesUntilStart = range ? range[0] - nowMin : null;
+              const isStartingSoon =
+                range !== null && minutesUntilStart !== null && minutesUntilStart > 0 && minutesUntilStart <= 120;
+
+              // Indicator color: acid for sunny-ish (acid/sky accents), orange for mixed
+              const liveDotColor = accent === "hsl(var(--mixed))" ? "#FB923C" : "#e8ff00";
+
               const cleanDays = hh.days && !hh.days.includes("VERIFY") ? hh.days : "";
               const cleanTime = hh.time_range && !hh.time_range.includes("VERIFY") ? hh.time_range : "";
               const cleanDetails =
@@ -174,22 +181,43 @@ export default function HappyHours() {
                   className="bg-card border border-border p-3.5 relative cursor-pointer"
                   style={{ borderLeft: `3px solid ${accent}` }}
                 >
-                  {isLive && (
+                  {/* Tab-specific indicator */}
+                  {tab === "live" && isLive && (
                     <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5">
                       <span
                         className="w-[7px] h-[7px] rounded-full animate-pp-pulse"
-                        style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
+                        style={{ background: liveDotColor, boxShadow: `0 0 6px ${liveDotColor}` }}
                       />
                       <span
                         className="label-caps text-[9px] font-bold"
-                        style={{ color: accent }}
+                        style={{ color: liveDotColor }}
                       >
                         Live
                       </span>
                     </div>
                   )}
+                  {tab === "soon" && isStartingSoon && (
+                    <div className="absolute top-3.5 right-3.5">
+                      <span
+                        className="font-mono text-[10px] font-bold tracking-[0.1em]"
+                        style={{ color: "#e8ff00" }}
+                      >
+                        STARTS IN {minutesUntilStart} MIN
+                      </span>
+                    </div>
+                  )}
+                  {tab === "all" && (cleanDays || cleanTime) && (
+                    <div className="absolute top-3.5 right-3.5">
+                      <span className="font-mono text-[10px] text-muted-foreground tracking-[0.08em]">
+                        {[cleanDays, cleanTime].filter(Boolean).join(" · ")}
+                      </span>
+                    </div>
+                  )}
 
-                  <h3 className="font-display italic font-black text-[19px] text-foreground mb-1 pr-16">
+                  <h3
+                    className="font-display italic font-black text-foreground mb-1 pr-24"
+                    style={{ fontSize: "20px", lineHeight: 1.05 }}
+                  >
                     {hh.patio_id ? (
                       <Link to={`/patio/${hh.patio_id}`} className="hover:text-primary transition-colors">
                         {hh.venue_name}
@@ -201,15 +229,30 @@ export default function HappyHours() {
 
                   <div className="flex items-center gap-2 mb-2 flex-wrap">
                     {hh.neighborhood && (
-                      <span className="label-caps text-[10px] font-bold text-muted-foreground">
+                      <span
+                        className="font-bold"
+                        style={{
+                          fontFamily: "'Space Grotesk', sans-serif",
+                          textTransform: "uppercase",
+                          fontSize: "10px",
+                          color: "#64748B",
+                          letterSpacing: "0.12em",
+                        }}
+                      >
                         {hh.neighborhood}
                       </span>
                     )}
-                    {(cleanDays || cleanTime) && (
-                      <span className="font-mono text-[11px] text-foreground">
-                        {cleanDays}
-                        {cleanDays && cleanTime ? " · " : ""}
-                        {cleanTime}
+                    {tab !== "all" && (cleanDays || cleanTime) && (
+                      <span
+                        style={{
+                          fontFamily: "'Space Grotesk', sans-serif",
+                          textTransform: "uppercase",
+                          fontSize: "10px",
+                          color: "#64748B",
+                          letterSpacing: "0.12em",
+                        }}
+                      >
+                        {[cleanDays, cleanTime].filter(Boolean).join(" · ")}
                       </span>
                     )}
                     {hh.needs_verification && (
@@ -226,7 +269,14 @@ export default function HappyHours() {
                   </div>
 
                   {cleanDetails && (
-                    <p className="font-body text-[14px] text-foreground/80 leading-[1.4]">
+                    <p
+                      style={{
+                        fontFamily: "'Source Serif 4', Georgia, serif",
+                        fontSize: "14px",
+                        color: "#CBD5E1",
+                        lineHeight: 1.4,
+                      }}
+                    >
                       {cleanDetails}
                     </p>
                   )}
