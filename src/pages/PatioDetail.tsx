@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, MapPin, Phone, Globe, Instagram, Clock, Navigation, Sun, Wind, Droplets, Heart } from "lucide-react";
 import { DatestampPill } from "@/components/DatestampPill";
+import { TodaysSunBars } from "@/components/TodaysSunBars";
 import { useIsFavorite } from "@/hooks/useFavorites";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -136,61 +137,111 @@ export default function PatioDetail() {
       
       {/* Hero Section */}
       <div className="px-5 pt-6 pb-5 border-b border-border bg-card">
-        <DatestampPill className="mb-3">{patio.neighborhood ?? "Halifax"} · Patio</DatestampPill>
-        <h1 className="font-display italic font-black leading-[0.95] text-4xl sm:text-5xl text-foreground">
+        <DatestampPill className="mb-3">
+          {(patio.neighborhood ?? "Halifax").toUpperCase()} ·{" "}
+          {displayScore >= 80 ? "SUNNY" : displayScore >= 65 ? "MIXED" : "SHADED"}
+        </DatestampPill>
+        <h1 className="font-display italic font-black leading-[0.95] text-[32px] sm:text-[40px] text-foreground">
           {patio.name}
         </h1>
         {patio.address && (
           <p className="text-[13px] label-caps text-muted-foreground mt-2">{patio.address}</p>
         )}
 
-        {/* Score row */}
-        <div className="flex items-end gap-4 mt-5">
-          <div className="relative">
-            <span className={cn(
-              "font-display italic font-black leading-none text-[64px]",
-              displayScore >= 80 ? "text-sunny" : displayScore >= 65 ? "text-mixed" : "text-shaded"
-            )}>{displayScore}</span>
+        {/* Arc score + Today's sun bars */}
+        <div className="flex items-center gap-4 mt-5">
+          <div
+            className="relative shrink-0 flex flex-col items-center justify-center"
+            style={{ width: 110, height: 110 }}
+          >
+            <svg width="110" height="110" viewBox="0 0 110 118" className="absolute inset-0">
+              <defs>
+                <linearGradient id="arcG" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="55" cy="59" r="46" fill="none"
+                stroke="hsl(var(--foreground) / 0.05)"
+                strokeWidth="8"
+                strokeDasharray="217 72"
+                strokeLinecap="round"
+                transform="rotate(135 55 59)"
+              />
+              <circle
+                cx="55" cy="59" r="46" fill="none"
+                stroke="url(#arcG)"
+                strokeWidth="8"
+                strokeDasharray={`${(displayScore / 100) * 217} 999`}
+                strokeLinecap="round"
+                transform="rotate(135 55 59)"
+              />
+            </svg>
+            <div className="relative flex flex-col items-center pb-1">
+              <span
+                className="font-display italic font-black leading-none text-[36px]"
+                style={{
+                  color:
+                    displayScore >= 80
+                      ? "hsl(var(--sunny))"
+                      : displayScore >= 65
+                      ? "hsl(var(--mixed))"
+                      : "hsl(var(--shaded))",
+                }}
+              >
+                {displayScore}
+              </span>
+              <span className="label-caps text-[8px] text-muted-foreground mt-0.5">Sun score</span>
+            </div>
             {liveResult?.wind_adjusted && (
-              <Wind className="h-4 w-4 absolute -top-1 -right-5 text-primary" />
+              <Wind className="h-3.5 w-3.5 absolute top-0 right-0 text-primary" />
             )}
           </div>
-          <div className="pb-1">
-            <p className="label-caps text-[10px] text-muted-foreground">Sun score</p>
-            <div className="flex items-center gap-2 mt-1">
-              <p className="text-[14px] text-foreground/80 font-body">
-                {settings?.enable_seasonal_adjustment && seasonalResult?.seasonalAdjustmentNotes
-                  ? seasonalResult.seasonalAdjustmentNotes
-                  : (patio.sun_score_reason || "Based on patio profile")}
-              </p>
-              {statusResult && (
-                <SunStatusBadge status={statusResult.status} size="md" />
-              )}
-            </div>
-            {liveResult?.wind_adjusted && liveResult.wind_penalty !== 0 && (
-              <p className="text-[11px] text-muted-foreground mt-1 font-mono">
-                {liveResult.wind_penalty > 0
-                  ? `Wind shelter +${liveResult.wind_penalty}`
-                  : `Wind penalty ${liveResult.wind_penalty}`}
-              </p>
-            )}
+
+          <TodaysSunBars score={displayScore} />
+        </div>
+
+        {/* Info strip — Best time / Profile */}
+        <div className="flex mt-5 border border-border">
+          <div className="flex-1 p-3 border-r border-border">
+            <p className="label-caps text-[9px] text-muted-foreground mb-1">Best time</p>
+            <p className="font-display italic font-bold text-[14px] text-foreground leading-tight">
+              {patio.best_time_to_visit || "Check recent visits"}
+            </p>
+          </div>
+          <div className="flex-1 p-3">
+            <p className="label-caps text-[9px] text-muted-foreground mb-1">Profile</p>
+            <p className="font-display italic font-bold text-[14px] text-foreground leading-tight">
+              {patio.sun_score_reason || patio.sun_notes || "—"}
+            </p>
           </div>
         </div>
 
-        {/* Best time pill */}
-        <div className="bg-primary/10 border border-primary/30 px-3 py-2 mt-5">
-          <p className="label-caps text-[10px] text-primary">Best time</p>
-          <p className="text-[15px] font-display italic font-black text-primary mt-0.5">
-            {patio.best_time_to_visit || "Check recent visits"}
-          </p>
+        {/* Live status + seasonal note */}
+        <div className="flex items-center gap-3 mt-4">
+          {statusResult && <SunStatusBadge status={statusResult.status} size="md" />}
+          {settings?.enable_seasonal_adjustment && seasonalResult?.seasonalAdjustmentNotes && (
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {seasonalResult.seasonalAdjustmentNotes}
+            </span>
+          )}
+          {liveResult?.wind_adjusted && liveResult.wind_penalty !== 0 && (
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {liveResult.wind_penalty > 0
+                ? `Wind shelter +${liveResult.wind_penalty}`
+                : `Wind penalty ${liveResult.wind_penalty}`}
+            </span>
+          )}
         </div>
 
         {statusResult?.lastReportTime && (
-          <p className="text-[12px] label-caps text-muted-foreground mt-3 font-mono">
+          <p className="text-[11px] label-caps text-muted-foreground mt-3 font-mono">
             Last report · {formatTimeAgo(statusResult.lastReportTime)}
           </p>
         )}
       </div>
+
 
       {/* Crowd Sun Feedback */}
       {settings?.enable_crowd_sun_feedback && (
