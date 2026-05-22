@@ -235,11 +235,37 @@ export default function PatioDetail() {
           )}
         </div>
 
+        {/* Tags — outlined sky-blue pills, sit just under the status badge */}
+        {patio.tags && patio.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {patio.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-block"
+                style={{
+                  border: "1px solid rgba(232,255,0,0.3)",
+                  background: "rgba(232,255,0,0.08)",
+                  color: "#38BDF8",
+                  fontFamily: "'Space Grotesk', sans-serif",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.08em",
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  padding: "4px 10px",
+                }}
+              >
+                {tag.replace(/_/g, " ")}
+              </span>
+            ))}
+          </div>
+        )}
+
         {statusResult?.lastReportTime && (
           <p className="text-[11px] label-caps text-muted-foreground mt-3 font-mono">
             Last report · {formatTimeAgo(statusResult.lastReportTime)}
           </p>
         )}
+
       </div>
 
 
@@ -364,31 +390,8 @@ export default function PatioDetail() {
         </div>
       </div>
 
-      {/* Tags */}
-      {patio.tags && patio.tags.length > 0 && (
-        <div className="px-5 py-4 border-b border-border">
-          <div className="flex flex-wrap gap-1.5">
-            {patio.tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-3 py-1.5 rounded-pill inline-block"
-                style={{
-                  border: "1px solid rgba(232,255,0,0.3)",
-                  background: "rgba(232,255,0,0.08)",
-                  color: "#38BDF8",
-                  fontFamily: "'Space Grotesk', sans-serif",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  fontSize: "10px",
-                  fontWeight: 700,
-                }}
-              >
-                {tag.replace("_", " ")}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Tags moved up next to the status badge */}
+
 
       {/* Recent Reports */}
       <div className="px-5 py-4 border-b border-border">
