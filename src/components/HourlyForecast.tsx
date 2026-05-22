@@ -1,4 +1,4 @@
-import { Sun, Cloud, CloudRain } from "lucide-react";
+import { Sun } from "lucide-react";
 import { useWeather, getWeatherLabel, type TimePeriodForecast } from "@/hooks/useWeather";
 import { cn } from "@/lib/utils";
 
@@ -23,39 +23,36 @@ function SunChanceBar({ chance }: { chance: number }) {
 
 function PeriodCard({ period, isNow }: { period: TimePeriodForecast; isNow: boolean }) {
   const { emoji } = getWeatherLabel(period.dominantWeatherCode);
-  const hasPrecip = period.maxPrecip > 0;
 
   return (
     <div
       className={cn(
-        "flex-1 rounded-lg border p-3 text-center transition-all",
+        "flex-1 rounded-lg border px-2 py-2 text-center transition-all",
         isNow ? "border-primary/40 bg-primary/10 shadow-sm" : "bg-card"
       )}
+      title={`Cloud cover ${period.avgCloudCover}%${period.maxPrecip > 0 ? ` · ${period.maxPrecip}mm precip` : ""}`}
     >
-      {isNow && (
-        <div className="text-[10px] uppercase tracking-wider text-primary font-medium mb-1">NOW</div>
-      )}
-      <p className="text-xs font-semibold mt-0.5">{period.label}</p>
-      <span className="text-2xl leading-none block my-1.5">{emoji}</span>
-      <p className="text-sm font-bold">{period.avgTemp}°C</p>
-
-      <div className="mt-2 space-y-1">
-        <div className="flex items-center justify-center gap-1 text-[11px] text-muted-foreground">
-          <Sun className="h-3 w-3 text-primary" />
-          <span className="font-medium">{period.sunChance}%</span>
-        </div>
-        <SunChanceBar chance={period.sunChance} />
+      <div className="flex items-center justify-center gap-1">
+        <p className="text-[10px] font-semibold uppercase tracking-wider">
+          {isNow ? "NOW" : period.label}
+        </p>
+        <span className="text-sm leading-none">{emoji}</span>
       </div>
-
-      <div className="mt-1.5 flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground">
-        <span><Cloud className="h-2.5 w-2.5 inline" /> {period.avgCloudCover}%</span>
-        {hasPrecip && (
-          <span><CloudRain className="h-2.5 w-2.5 inline" /> {period.maxPrecip}mm</span>
-        )}
+      <div className="flex items-center justify-center gap-1.5 mt-1">
+        <span className="text-[13px] font-bold">{period.avgTemp}°</span>
+        <span className="text-muted-foreground">·</span>
+        <span className="flex items-center gap-0.5 text-[11px] text-primary font-medium">
+          <Sun className="h-2.5 w-2.5" />
+          {period.sunChance}%
+        </span>
+      </div>
+      <div className="mt-1">
+        <SunChanceBar chance={period.sunChance} />
       </div>
     </div>
   );
 }
+
 
 function getCurrentPeriod(): "morning" | "midday" | "afternoon" | null {
   const now = new Date();
