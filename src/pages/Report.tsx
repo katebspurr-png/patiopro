@@ -93,18 +93,20 @@ export default function Report() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-background border-b">
+      <div className="sticky top-0 z-50 bg-sidebar border-b border-border">
         <div className="flex items-center gap-2 p-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <h1 className="font-display font-semibold text-lg">Add Sun Report</h1>
+          <h1 className="font-display italic font-black text-lg text-foreground">
+            Sun Report<span className="text-primary">.</span>
+          </h1>
         </div>
       </div>
       
       <div className="p-4 max-w-lg mx-auto space-y-6">
-        <p className="text-sm text-muted-foreground">
-          Add a quick update (10 seconds).
+        <p className="text-sm text-muted-foreground label-caps">
+          Add a quick update · 10 seconds
         </p>
         
         {/* Patio Selection */}

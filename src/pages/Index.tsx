@@ -155,14 +155,14 @@ const Index = () => {
 
         {/* Weather Pill — top left */}
         {weather && (
-          <div className="absolute top-3 left-3 z-[1000] rounded-full bg-foreground backdrop-blur border border-white/10 shadow-sm px-3 py-1.5 flex items-center gap-2 text-xs text-white">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-            <span className="font-medium">{weather.temperature}°C</span>
-            <span className="text-white/50">·</span>
+          <div className="absolute top-3 left-3 z-[1000] rounded-pill bg-card/90 backdrop-blur border border-primary/20 shadow-acid-sm px-3 py-1.5 flex items-center gap-2 text-xs text-foreground label-caps">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 glow-acid" />
+            <span className="font-mono">{weather.temperature}°C</span>
+            <span className="text-muted-foreground">·</span>
             <span>{getWeatherLabel(weather.weatherCode).label}</span>
-            <span className="text-white/50">·</span>
-            <Wind className="h-3 w-3 text-white/60" />
-            <span>{weather.windSpeed} km/h</span>
+            <span className="text-muted-foreground">·</span>
+            <Wind className="h-3 w-3 text-muted-foreground" />
+            <span className="font-mono">{weather.windSpeed}</span>
           </div>
         )}
 

@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, MapPin, Phone, Globe, Instagram, Clock, Navigation, Sun, Wind, Droplets, Heart } from "lucide-react";
+import { DatestampPill } from "@/components/DatestampPill";
 import { useIsFavorite } from "@/hooks/useFavorites";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -85,16 +86,16 @@ export default function PatioDetail() {
     ? computeLiveSunScore({ ...patio, ...statusResult } as any, resolvedTime, weather)
     : null;
 
-  const iconBtnClass = "h-9 w-9 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors";
+  const iconBtnClass = "h-9 w-9 rounded-pill border border-border flex items-center justify-center hover:bg-primary/10 hover:border-primary/40 transition-colors";
   
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-foreground">
+      {/* Header — sidebar tone with hairline */}
+      <div className="sticky top-0 z-50 bg-sidebar border-b border-border">
         <div className="flex items-center justify-between px-4 py-3">
-          <button onClick={() => navigate(-1)} className="flex items-center gap-0.5 text-primary text-sm font-medium">
-            <ChevronLeft className="h-5 w-5" />
-            <span className="text-white">Back</span>
+          <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-primary label-caps text-xs">
+            <ChevronLeft className="h-4 w-4" />
+            <span>Back</span>
           </button>
           <div className="flex items-center gap-2">
             <button
@@ -103,7 +104,7 @@ export default function PatioDetail() {
               disabled={isToggling}
               title={isFavorite ? "Remove from favorites" : "Add to favorites"}
             >
-              <Heart className={cn("h-4 w-4 transition-colors", isFavorite ? "fill-red-500 text-red-500" : "text-white")} />
+              <Heart className={cn("h-4 w-4 transition-colors", isFavorite ? "fill-primary text-primary" : "text-foreground")} />
             </button>
             {patio.address && (
               <button
@@ -111,22 +112,22 @@ export default function PatioDetail() {
                 onClick={() => window.open(`https://maps.google.com/?q=${encodeURIComponent(patio.address!)}`, "_blank")}
                 title="Directions"
               >
-                <Navigation className="h-4 w-4 text-white" />
+                <Navigation className="h-4 w-4 text-foreground" />
               </button>
             )}
             {patio.phone && (
               <button className={iconBtnClass} onClick={() => window.open(`tel:${patio.phone}`, "_self")} title="Call">
-                <Phone className="h-4 w-4 text-white" />
+                <Phone className="h-4 w-4 text-foreground" />
               </button>
             )}
             {patio.website && (
               <button className={iconBtnClass} onClick={() => window.open(patio.website!, "_blank")} title="Website">
-                <Globe className="h-4 w-4 text-white" />
+                <Globe className="h-4 w-4 text-foreground" />
               </button>
             )}
             {patio.instagram && (
               <button className={iconBtnClass} onClick={() => window.open(`https://instagram.com/${patio.instagram}`, "_blank")} title="Instagram">
-                <Instagram className="h-4 w-4 text-white" />
+                <Instagram className="h-4 w-4 text-foreground" />
               </button>
             )}
           </div>
@@ -134,24 +135,30 @@ export default function PatioDetail() {
       </div>
       
       {/* Hero Section */}
-      <div className="px-5 pt-5 pb-4 border-b border-border">
-        <h1 className="font-sans text-[28px] font-bold leading-tight text-foreground">{patio.name}</h1>
-        <p className="text-[13px] text-muted-foreground mt-1">
-          {patio.neighborhood}{patio.neighborhood && patio.address ? " · " : ""}{patio.address}
-        </p>
+      <div className="px-5 pt-6 pb-5 border-b border-border bg-card">
+        <DatestampPill className="mb-3">{patio.neighborhood ?? "Halifax"} · Patio</DatestampPill>
+        <h1 className="font-display italic font-black leading-[0.95] text-4xl sm:text-5xl text-foreground">
+          {patio.name}
+        </h1>
+        {patio.address && (
+          <p className="text-[13px] label-caps text-muted-foreground mt-2">{patio.address}</p>
+        )}
 
         {/* Score row */}
-        <div className="flex items-center gap-4 mt-4">
+        <div className="flex items-end gap-4 mt-5">
           <div className="relative">
-            <span className="text-[52px] font-bold leading-none text-primary">{displayScore}</span>
+            <span className={cn(
+              "font-display italic font-black leading-none text-[64px]",
+              displayScore >= 80 ? "text-sunny" : displayScore >= 65 ? "text-mixed" : "text-shaded"
+            )}>{displayScore}</span>
             {liveResult?.wind_adjusted && (
               <Wind className="h-4 w-4 absolute -top-1 -right-5 text-primary" />
             )}
           </div>
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">Sun score</p>
-            <div className="flex items-center gap-2 mt-0.5">
-              <p className="text-[14px] text-foreground/80">
+          <div className="pb-1">
+            <p className="label-caps text-[10px] text-muted-foreground">Sun score</p>
+            <div className="flex items-center gap-2 mt-1">
+              <p className="text-[14px] text-foreground/80 font-body">
                 {settings?.enable_seasonal_adjustment && seasonalResult?.seasonalAdjustmentNotes
                   ? seasonalResult.seasonalAdjustmentNotes
                   : (patio.sun_score_reason || "Based on patio profile")}
@@ -161,26 +168,26 @@ export default function PatioDetail() {
               )}
             </div>
             {liveResult?.wind_adjusted && liveResult.wind_penalty !== 0 && (
-              <p className="text-[11px] text-muted-foreground mt-1">
+              <p className="text-[11px] text-muted-foreground mt-1 font-mono">
                 {liveResult.wind_penalty > 0
-                  ? `Wind shelter bonus (+${liveResult.wind_penalty})`
-                  : `Wind penalty applied (${liveResult.wind_penalty})`}
+                  ? `Wind shelter +${liveResult.wind_penalty}`
+                  : `Wind penalty ${liveResult.wind_penalty}`}
               </p>
             )}
           </div>
         </div>
 
         {/* Best time pill */}
-        <div className="bg-primary/10 rounded-lg px-3 py-2 mt-4">
-          <p className="text-[11px] uppercase tracking-wider text-primary font-medium">Best time</p>
-          <p className="text-[15px] font-medium text-primary mt-0.5">
+        <div className="bg-primary/10 border border-primary/30 px-3 py-2 mt-5">
+          <p className="label-caps text-[10px] text-primary">Best time</p>
+          <p className="text-[15px] font-display italic font-black text-primary mt-0.5">
             {patio.best_time_to_visit || "Check recent visits"}
           </p>
         </div>
 
         {statusResult?.lastReportTime && (
-          <p className="text-[13px] text-muted-foreground mt-3">
-            Last report: {formatTimeAgo(statusResult.lastReportTime)}
+          <p className="text-[12px] label-caps text-muted-foreground mt-3 font-mono">
+            Last report · {formatTimeAgo(statusResult.lastReportTime)}
           </p>
         )}
       </div>
@@ -317,7 +324,7 @@ export default function PatioDetail() {
         <div className="px-5 py-4 border-b border-border">
           <div className="flex flex-wrap gap-1.5">
             {patio.tags.map((tag) => (
-              <span key={tag} className="text-xs px-3 py-1.5 rounded-md font-medium bg-foreground text-background">
+              <span key={tag} className="label-caps text-[10px] px-3 py-1.5 rounded-pill bg-primary text-primary-foreground -rotate-1 inline-block">
                 {tag.replace("_", " ")}
               </span>
             ))}
@@ -356,7 +363,7 @@ export default function PatioDetail() {
       <div className="px-5 py-5">
         <button
           onClick={() => navigate(`/report?patio=${patio.id}`)}
-          className="w-full rounded-xl transition-colors text-sm bg-foreground text-background font-semibold h-[52px]"
+          className="w-full transition-colors bg-primary text-primary-foreground label-caps text-sm font-bold h-[52px] shadow-acid-sm hover:bg-primary/90"
         >
           Add a sun report
         </button>
