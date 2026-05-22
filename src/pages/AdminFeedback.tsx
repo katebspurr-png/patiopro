@@ -36,6 +36,8 @@ export default function AdminFeedback() {
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
@@ -45,10 +47,32 @@ export default function AdminFeedback() {
         .select("*")
         .order("created_at", { ascending: false })
         .limit(500);
-      if (!error && data) setRows(data as FeedbackRow[]);
+      if (!error && data) {
+        const list = data as FeedbackRow[];
+        setRows(list);
+        // Resolve signed URLs for any stored object paths (legacy rows may hold full URLs)
+        const paths = list
+          .map((r) => r.screenshot_url)
+          .filter((v): v is string => !!v && !/^https?:\/\//i.test(v));
+        if (paths.length) {
+          const { data: signed } = await supabase.storage
+            .from("feedback-screenshots")
+            .createSignedUrls(paths, 60 * 60);
+          if (signed) {
+            const map: Record<string, string> = {};
+            signed.forEach((s, i) => {
+              if (s.signedUrl) map[paths[i]] = s.signedUrl;
+            });
+            setSignedUrls(map);
+          }
+        }
+      }
       setLoading(false);
     })();
   }, [isAdmin]);
+
+  const resolveUrl = (v: string | null) =>
+    !v ? null : /^https?:\/\//i.test(v) ? v : signedUrls[v] ?? null;
 
   const filtered = useMemo(
     () => (filter === "all" ? rows : rows.filter((r) => r.type === filter)),
@@ -191,10 +215,10 @@ export default function AdminFeedback() {
               </p>
               {open && (
                 <div className="mt-3 flex flex-col gap-2">
-                  {r.screenshot_url && (
-                    <a href={r.screenshot_url} target="_blank" rel="noreferrer" className="block">
+                  {resolveUrl(r.screenshot_url) && (
+                    <a href={resolveUrl(r.screenshot_url)!} target="_blank" rel="noreferrer" className="block">
                       <img
-                        src={r.screenshot_url}
+                        src={resolveUrl(r.screenshot_url)!}
                         alt="Screenshot"
                         className="max-h-[260px] object-contain border border-border"
                       />
@@ -208,10 +232,10 @@ export default function AdminFeedback() {
                   </div>
                 </div>
               )}
-              {!open && r.screenshot_url && (
+              {!open && resolveUrl(r.screenshot_url) && (
                 <div className="mt-2">
                   <img
-                    src={r.screenshot_url}
+                    src={resolveUrl(r.screenshot_url)!}
                     alt=""
                     className="h-12 w-12 object-cover border border-border"
                   />
