@@ -477,7 +477,50 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      sun_reports_public: {
+        Row: {
+          busy: Database["public"]["Enums"]["busy_status"] | null
+          created_at: string | null
+          id: string | null
+          is_anonymous: boolean | null
+          patio_id: string | null
+          photo_url: string | null
+          reported_at: string | null
+          status: Database["public"]["Enums"]["sun_status"] | null
+          wind: Database["public"]["Enums"]["wind_status"] | null
+        }
+        Insert: {
+          busy?: Database["public"]["Enums"]["busy_status"] | null
+          created_at?: string | null
+          id?: string | null
+          is_anonymous?: boolean | null
+          patio_id?: string | null
+          photo_url?: never
+          reported_at?: string | null
+          status?: Database["public"]["Enums"]["sun_status"] | null
+          wind?: Database["public"]["Enums"]["wind_status"] | null
+        }
+        Update: {
+          busy?: Database["public"]["Enums"]["busy_status"] | null
+          created_at?: string | null
+          id?: string | null
+          is_anonymous?: boolean | null
+          patio_id?: string | null
+          photo_url?: never
+          reported_at?: string | null
+          status?: Database["public"]["Enums"]["sun_status"] | null
+          wind?: Database["public"]["Enums"]["wind_status"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sun_reports_patio_id_fkey"
+            columns: ["patio_id"]
+            isOneToOne: false
+            referencedRelation: "patios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       backfill_sun_score_base: { Args: never; Returns: number }
