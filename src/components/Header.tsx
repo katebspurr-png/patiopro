@@ -64,39 +64,59 @@ export function Header() {
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 bg-sidebar border-l border-border">
-              <nav className="flex flex-col gap-4 mt-8">
-                <Link
-                  to="/"
-                  className="font-display italic font-black text-2xl hover:text-primary transition-colors"
-                >
-                  Find Patios
-                </Link>
-                <Link
-                  to="/happy-hours"
-                  className="flex items-center gap-2 font-display italic font-black text-2xl hover:text-primary transition-colors"
-                >
-                  <Beer className="h-5 w-5" />
-                  Happy Hours
-                </Link>
-                <Link
-                  to="/report"
-                  className="font-display italic font-black text-2xl hover:text-primary transition-colors"
-                >
-                  Submit a Report
-                </Link>
-                {isAdmin && (
+            <SheetContent
+              side="right"
+              className="w-[280px] p-0 border-l border-border flex flex-col gap-0"
+              style={{ background: "#040A14" }}
+            >
+              {/* Header row */}
+              <div className="flex items-center justify-between px-6 pt-[60px] pb-4">
+                <DatestampPill>Menu</DatestampPill>
+              </div>
+
+              {/* Nav items */}
+              <nav className="flex flex-col">
+                {[
+                  { to: "/saved", title: "Saved Lists", sub: "Your collections of patios" },
+                  { to: "/report", title: "Sun Report", sub: "Drop a quick update" },
+                  { to: "/happy-hours", title: "Happy Hours", sub: "Live deals on patios" },
+                  { to: "/about", title: "About PatioPro", sub: "How sun scores work" },
+                  { to: "/settings", title: "Settings", sub: "Notifications, location, account" },
+                  ...(isAdmin ? [{ to: "/admin", title: "Admin", sub: "Manage patios" }] : []),
+                ].map((item) => (
                   <Link
-                    to="/admin"
-                    className="flex items-center gap-2 font-display italic font-black text-2xl hover:text-primary transition-colors"
+                    key={item.to}
+                    to={item.to}
+                    className="group block px-6 py-4 border-b border-border transition-colors hover:bg-[rgba(232,255,0,0.04)]"
                   >
-                    <Shield className="h-5 w-5" />
-                    Admin
+                    <div className="font-display italic font-bold text-[20px] text-foreground leading-tight group-hover:text-primary transition-colors">
+                      {item.title}
+                    </div>
+                    <div className="label-caps text-[10px] text-muted-foreground mt-1 font-sans-ui tracking-[0.12em]">
+                      {item.sub}
+                    </div>
                   </Link>
-                )}
+                ))}
               </nav>
+
+              {/* Footer */}
+              <div className="mt-auto px-6 pb-6 pt-8 flex flex-col gap-2">
+                <span className="font-mono uppercase text-[10px] tracking-[0.14em] text-muted-foreground">
+                  Halifax Now · Patios
+                </span>
+                <span className="font-mono text-[10px] text-muted-foreground/60">v1.0</span>
+                <a
+                  href="https://halifax-now.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 self-start"
+                >
+                  <DatestampPill>← halifax-now.com</DatestampPill>
+                </a>
+              </div>
             </SheetContent>
           </Sheet>
+
         </div>
       </div>
     </header>
