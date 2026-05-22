@@ -70,6 +70,9 @@ export default {
           medium: "hsl(var(--confidence-medium))",
           low: "hsl(var(--confidence-low))",
         },
+        "text-soft": "hsl(var(--text-soft))",
+        "text-dimmed": "hsl(var(--text-dimmed))",
+        acid: "hsl(var(--primary))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
