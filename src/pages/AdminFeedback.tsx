@@ -30,7 +30,7 @@ const TYPE_META: Record<FeedbackRow["type"], { label: string; color: string; emo
 type Filter = "all" | FeedbackRow["type"];
 
 export default function AdminFeedback() {
-  const { isAdmin, loading: roleLoading } = useUserRole();
+  const { isAdmin, isLoading: roleLoading } = useUserRole();
   const [rows, setRows] = useState<FeedbackRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Filter>("all");
