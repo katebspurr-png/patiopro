@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sun, Wind, Star, Heart, SlidersHorizontal, Search, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,14 @@ const TAG_LABELS: Record<string, string> = {
 
 const Index = () => {
   const navigate = useNavigate();
+
+  // First-run onboarding gate
+  useEffect(() => {
+    if (typeof window !== "undefined" && localStorage.getItem("patiopro-onboarded-v1") !== "1") {
+      navigate("/onboarding", { replace: true });
+    }
+  }, [navigate]);
+
   const [sunnyOnly, setSunnyOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [happyHourOnly, setHappyHourOnly] = useState(false);
