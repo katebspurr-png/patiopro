@@ -146,6 +146,10 @@
   .shadow-acid-sm {
     box-shadow: 2px 2px 0 hsl(var(--primary) / 0.6);
   }
+  /* Selected chip offset shadow — Night Edition */
+  .shadow-chip-acid {
+    box-shadow: 3px 3px 0 rgba(232,255,0,0.4);
+  }
 
   /* Glow for status dots — Night Edition spec */
   .glow-acid   { box-shadow: 0 0 8px hsl(var(--sunny)); }

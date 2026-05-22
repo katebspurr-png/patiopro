@@ -223,7 +223,7 @@ const Index = () => {
                       onClick={() => setSelectedTime(t)}
                       className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                         selectedTime === t
-                          ? "bg-primary text-white"
+                          ? "bg-primary text-white shadow-chip-acid"
                           : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                       }`}
                     >
@@ -238,7 +238,7 @@ const Index = () => {
                     onClick={() => setSunnyOnly(!sunnyOnly)}
                     className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                       sunnyOnly
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-white shadow-chip-acid"
                         : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                     }`}
                   >
@@ -248,7 +248,7 @@ const Index = () => {
                     onClick={() => setFavoritesOnly(!favoritesOnly)}
                     className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                       favoritesOnly
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-white shadow-chip-acid"
                         : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                     }`}
                   >
@@ -258,7 +258,7 @@ const Index = () => {
                     onClick={() => setHappyHourOnly(!happyHourOnly)}
                     className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                       happyHourOnly
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-white shadow-chip-acid"
                         : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                     }`}
                   >
@@ -268,7 +268,7 @@ const Index = () => {
                     onClick={() => setShelteredOnly(!shelteredOnly)}
                     className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                       shelteredOnly
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-white shadow-chip-acid"
                         : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                     }`}
                   >
@@ -280,7 +280,7 @@ const Index = () => {
                       onClick={() => toggleTag(tag)}
                       className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                         selectedTags.includes(tag)
-                          ? "bg-primary text-white"
+                          ? "bg-primary text-white shadow-chip-acid"
                           : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                       }`}
                     >
@@ -330,7 +330,7 @@ const Index = () => {
                   onClick={() => setSelectedNeighborhood("all")}
                   className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                     selectedNeighborhood === "all"
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-white shadow-chip-acid"
                       : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                   }`}
                 >
@@ -342,7 +342,7 @@ const Index = () => {
                     onClick={() => setSelectedNeighborhood(n)}
                     className={`shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                       selectedNeighborhood === n
-                        ? "bg-primary text-white"
+                        ? "bg-primary text-white shadow-chip-acid"
                         : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                     }`}
                   >
