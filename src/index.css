@@ -2,126 +2,118 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Space+Grotesk:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* PatioPro Halifax - Clean editorial design system */
+/* PatioPro Halifax — Night Edition (dark editorial broadsheet) */
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 0 0% 7%;
+    /* Surfaces */
+    --background: 219 43% 7%;        /* #080F1E */
+    --foreground: 210 40% 96%;       /* #F1F5F9 */
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 7%;
+    --card: 217 51% 11%;             /* #0D1829 */
+    --card-foreground: 210 40% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 7%;
+    --popover: 217 51% 11%;
+    --popover-foreground: 210 40% 96%;
 
-    --primary: 199 89% 48%;
-    --primary-foreground: 0 0% 100%;
+    /* Acid yellow — primary accent */
+    --primary: 67 100% 50%;          /* #e8ff00 */
+    --primary-foreground: 219 43% 7%;
 
-    --secondary: 0 0% 93%;
-    --secondary-foreground: 0 0% 15%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 96%;
 
-    --muted: 210 10% 94%;
-    --muted-foreground: 210 5% 45%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 16% 47%; /* #64748B */
 
-    --accent: 199 89% 48%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 199 89% 60%;           /* sky #38BDF8 */
+    --accent-foreground: 219 43% 7%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 10% 90%;
-    --input: 210 10% 90%;
-    --ring: 199 89% 48%;
+    --border: 0 0% 100%;             /* used with /[0.07] opacity */
+    --input: 217 33% 20%;
+    --ring: 67 100% 50%;
 
-    --radius: 0.75rem;
+    --radius: 0rem;
 
-    /* Sun status colors */
-    --sunny: 45 100% 51%;
-    --sunny-foreground: 0 0% 7%;
-    --mixed: 38 90% 55%;
-    --mixed-foreground: 0 0% 7%;
-    --shaded: 210 20% 50%;
+    /* Sun status — Night Edition */
+    --sunny: 67 100% 50%;            /* acid */
+    --sunny-foreground: 219 43% 7%;
+    --mixed: 25 95% 61%;             /* #FB923C */
+    --mixed-foreground: 219 43% 7%;
+    --shaded: 215 19% 47%;           /* #64748B */
     --shaded-foreground: 0 0% 100%;
 
-    --confidence-high: 160 84% 39%;
-    --confidence-medium: 38 92% 50%;
-    --confidence-low: 210 10% 70%;
+    --confidence-high: 67 100% 50%;
+    --confidence-medium: 25 95% 61%;
+    --confidence-low: 215 19% 47%;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 15%;
-    --sidebar-primary: 199 89% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 210 10% 94%;
-    --sidebar-accent-foreground: 0 0% 15%;
-    --sidebar-border: 210 10% 90%;
-    --sidebar-ring: 199 89% 48%;
+    /* Text variants */
+    --text-soft: 213 27% 84%;        /* #CBD5E1 */
+    --text-dimmed: 0 0% 100%;        /* with /[0.25] */
 
-    /* Brand references */
-    --brand: #0EA5E9;
-    --brand-hover: #0284C7;
+    --sidebar-background: 218 64% 5%; /* #040A14 */
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-primary: 67 100% 50%;
+    --sidebar-primary-foreground: 219 43% 7%;
+    --sidebar-accent: 217 51% 11%;
+    --sidebar-accent-foreground: 210 40% 96%;
+    --sidebar-border: 0 0% 100%;
+    --sidebar-ring: 67 100% 50%;
+
+    --brand: #e8ff00;
+    --brand-hover: #c8dd00;
   }
 
+  /* Dark class kept as alias to the same Night Edition palette */
   .dark {
-    --background: 220 15% 7%;
-    --foreground: 210 20% 95%;
-
-    --card: 220 15% 11%;
-    --card-foreground: 210 20% 95%;
-
-    --popover: 220 15% 11%;
-    --popover-foreground: 210 20% 95%;
-
-    --primary: 199 89% 48%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 220 12% 18%;
-    --secondary-foreground: 210 20% 90%;
-
-    --muted: 220 12% 16%;
-    --muted-foreground: 210 10% 55%;
-
-    --accent: 199 89% 48%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 62% 50%;
+    --background: 219 43% 7%;
+    --foreground: 210 40% 96%;
+    --card: 217 51% 11%;
+    --card-foreground: 210 40% 96%;
+    --popover: 217 51% 11%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 67 100% 50%;
+    --primary-foreground: 219 43% 7%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 199 89% 60%;
+    --accent-foreground: 219 43% 7%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-
-    --border: 220 12% 20%;
-    --input: 220 12% 20%;
-    --ring: 199 89% 48%;
-
-    --sunny: 45 100% 51%;
-    --sunny-foreground: 0 0% 7%;
-    --mixed: 38 90% 55%;
-    --mixed-foreground: 0 0% 7%;
-    --shaded: 210 15% 40%;
+    --border: 0 0% 100%;
+    --input: 217 33% 20%;
+    --ring: 67 100% 50%;
+    --sunny: 67 100% 50%;
+    --sunny-foreground: 219 43% 7%;
+    --mixed: 25 95% 61%;
+    --mixed-foreground: 219 43% 7%;
+    --shaded: 215 19% 47%;
     --shaded-foreground: 0 0% 100%;
-
-    --confidence-high: 160 70% 40%;
-    --confidence-medium: 38 85% 50%;
-    --confidence-low: 220 10% 35%;
-
-    --sidebar-background: 220 15% 7%;
-    --sidebar-foreground: 210 20% 95%;
-    --sidebar-primary: 199 89% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 12% 16%;
-    --sidebar-accent-foreground: 210 20% 95%;
-    --sidebar-border: 220 12% 20%;
-    --sidebar-ring: 199 89% 48%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border) / 0.07);
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 900;
+    line-height: 0.95;
   }
 }
 
@@ -133,4 +125,38 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+
+  .font-display { font-family: 'Playfair Display', Georgia, serif; }
+  .font-sans-ui { font-family: 'Space Grotesk', system-ui, sans-serif; }
+  .font-body    { font-family: 'Source Serif 4', Georgia, serif; }
+  .font-mono    { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* Editorial caps label */
+  .label-caps {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 500;
+  }
+
+  /* Offset acid shadow */
+  .shadow-acid {
+    box-shadow: 4px 4px 0 hsl(var(--primary) / 0.4);
+  }
+  .shadow-acid-sm {
+    box-shadow: 2px 2px 0 hsl(var(--primary) / 0.6);
+  }
+
+  /* Glow for status dots */
+  .glow-acid   { box-shadow: 0 0 6px hsl(var(--sunny)); }
+  .glow-mixed  { box-shadow: 0 0 6px hsl(var(--mixed)); }
+  .glow-shaded { box-shadow: 0 0 6px hsl(var(--shaded)); }
+
+  .rounded-pill { border-radius: 9999px; }
+
+  @keyframes pp-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.4; }
+  }
+  .animate-pp-pulse { animation: pp-pulse 2s ease-in-out infinite; }
 }
