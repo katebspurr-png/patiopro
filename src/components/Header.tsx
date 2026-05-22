@@ -108,7 +108,7 @@ export function Header() {
             <Menu className="h-5 w-5" />
           </Button>
 
-          {menuMounted && (
+          {menuMounted && createPortal(
             <>
               {/* Backdrop */}
               <button
@@ -219,7 +219,8 @@ export function Header() {
                   </a>
                 </div>
               </aside>
-            </>
+            </>,
+            document.body
           )}
 
         </div>
