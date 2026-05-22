@@ -88,6 +88,7 @@ export function Header() {
                   { to: "/report", title: "Sun Report", sub: "Drop a quick update" },
                   { to: "/happy-hours", title: "Happy Hours", sub: "Live deals on patios" },
                   { to: "/about", title: "About PatioPro", sub: "How sun scores work" },
+                  { to: "/feedback", title: "Send Feedback", sub: "Help shape PatioPro", beta: true },
                   { to: "/settings", title: "Settings", sub: "Notifications, location, account" },
                   ...(isAdmin ? [{ to: "/admin", title: "Admin", sub: "Manage patios" }] : []),
                 ].map((item) => (
@@ -96,8 +97,24 @@ export function Header() {
                     to={item.to}
                     className="group block px-6 py-4 border-b border-border transition-colors hover:bg-[rgba(232,255,0,0.04)]"
                   >
-                    <div className="font-display italic font-bold text-[20px] text-foreground leading-tight group-hover:text-primary transition-colors">
-                      {item.title}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-display italic font-bold text-[20px] text-foreground leading-tight group-hover:text-primary transition-colors">
+                        {item.title}
+                      </div>
+                      {item.beta && (
+                        <span
+                          className="font-mono uppercase shrink-0"
+                          style={{
+                            fontSize: "9px",
+                            letterSpacing: "0.14em",
+                            padding: "2px 6px",
+                            background: "rgba(232,255,0,0.2)",
+                            color: "#e8ff00",
+                          }}
+                        >
+                          Beta
+                        </span>
+                      )}
                     </div>
                     <div className="label-caps text-[10px] text-muted-foreground mt-1 font-sans-ui tracking-[0.12em]">
                       {item.sub}
@@ -105,6 +122,7 @@ export function Header() {
                   </Link>
                 ))}
               </nav>
+
 
               {/* Footer */}
               <div className="mt-auto px-6 pb-6 pt-8 flex flex-col gap-2">
