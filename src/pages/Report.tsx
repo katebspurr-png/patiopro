@@ -26,21 +26,21 @@ const STATUS_OPTS: StatusOpt[] = [
   {
     value: "sunny",
     label: "Sunny",
-    body: "Full sun on tables",
+    body: "Sun's hitting the tables.",
     color: "#e8ff00",
     colorVar: "var(--sunny)",
   },
   {
     value: "part_shade",
     label: "Mixed",
-    body: "Some sun, some shade",
+    body: "Mixed. Front tables yes, back no.",
     color: "#FB923C",
     colorVar: "var(--mixed)",
   },
   {
     value: "shaded",
     label: "Shaded",
-    body: "No direct sun",
+    body: "All shade right now.",
     color: "#64748B",
     colorVar: "var(--shaded)",
   },
@@ -53,9 +53,9 @@ const WIND_OPTS: { value: WindStatus; label: string }[] = [
 ];
 
 const BUSY_OPTS: { value: BusyStatus; label: string }[] = [
-  { value: "quiet", label: "Quiet" },
-  { value: "medium", label: "Medium" },
-  { value: "busy", label: "Busy" },
+  { value: "quiet", label: "Empty" },
+  { value: "medium", label: "A few" },
+  { value: "busy", label: "Packed" },
 ];
 
 export default function Report() {
@@ -78,8 +78,8 @@ export default function Report() {
   const handleSubmit = async () => {
     if (!patioId || !status) {
       toast({
-        title: "Missing info",
-        description: "Pick a patio and a sun status.",
+        title: "Need more",
+        description: "Pick a patio and a status.",
         variant: "destructive",
       });
       return;
@@ -103,10 +103,10 @@ export default function Report() {
     setSubmitting(false);
 
     if (error) {
-      toast({ title: "Error", description: "Couldn't post your report. Try again.", variant: "destructive" });
+      toast({ title: "Didn't post.", description: "Try again in a minute.", variant: "destructive" });
       return;
     }
-    toast({ title: "Thanks!", description: "+2 pts — your report is live." });
+    toast({ title: "Posted.", description: "+2 pts — your report is live." });
     navigate(preselectedPatioId ? `/patio/${preselectedPatioId}` : "/");
   };
 
@@ -125,7 +125,7 @@ export default function Report() {
             <span>Back</span>
           </button>
           <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-muted-foreground">
-            +2 PTS ON SUBMIT
+            +2 PTS · 10 SEC
           </span>
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function Report() {
             What do you see?
           </h1>
           <p className="font-body text-[14px] text-muted-foreground mt-2 leading-relaxed">
-            Tell other Haligonians what the sun is doing right now.
+            Other Haligonians want to know.
           </p>
         </div>
 
@@ -271,7 +271,7 @@ export default function Report() {
             Notes <span className="text-muted-foreground/60 normal-case tracking-normal">· Optional</span>
           </p>
           <Textarea
-            placeholder="Anything else worth knowing right now?"
+            placeholder="any tips for whoever's headed over?"
             value={notes}
             onChange={e => setNotes(e.target.value.slice(0, MAX_NOTES_LENGTH))}
             rows={3}
@@ -316,8 +316,8 @@ export default function Report() {
           {submitting
             ? "POSTING…"
             : submitReady
-              ? "POST REPORT →"
-              : "PICK A SUN STATUS"}
+              ? "POST IT →"
+              : "PICK ONE TO POST"}
         </button>
       </div>
     </div>
