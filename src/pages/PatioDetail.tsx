@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SunStatusBadge } from "@/components/SunStatusBadge";
 import { ConfidenceLevelBadge } from "@/components/ConfidenceLevelBadge";
 import { SunFeedbackWidget } from "@/components/SunFeedbackWidget";
-import { HourlyForecast } from "@/components/HourlyForecast";
+
 import { usePatio, useSunReports } from "@/hooks/usePatios";
 import { useHappyHourByPatioId } from "@/hooks/useHappyHours";
 import { useAppSettings } from "@/hooks/useAppSettings";
