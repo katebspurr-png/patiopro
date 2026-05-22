@@ -27,13 +27,39 @@ function formatSunset(iso?: string) {
 export function Header() {
   const { isAdmin } = useUserRole();
   const { weather } = useWeather();
+  const navigate = useNavigate();
   const [now, setNow] = useState(() => new Date());
   const [pillOpen, setPillOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(id);
   }, []);
+
+  // Mount on open, unmount after close animation
+  useEffect(() => {
+    if (menuOpen) {
+      setMenuMounted(true);
+    } else if (menuMounted) {
+      const t = setTimeout(() => setMenuMounted(false), 200);
+      return () => clearTimeout(t);
+    }
+  }, [menuOpen, menuMounted]);
+
+  // Lock body scroll while open
+  useEffect(() => {
+    if (!menuMounted) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [menuMounted]);
+
+  const closeAndNavigate = (to: string) => {
+    setMenuOpen(false);
+    setTimeout(() => navigate(to), 200);
+  };
 
   const weatherLabel = weather ? getWeatherLabel(weather.weatherCode).label : undefined;
   const weatherNote = weather ? getWeatherNote(weather) : undefined;
