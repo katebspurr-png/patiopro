@@ -14,7 +14,7 @@ import { PatioRow } from "@/components/PatioRow";
 import { Header } from "@/components/Header";
 import { TimeOfDayToggle } from "@/components/TimeOfDayToggle";
 import { BestRightNowPanel } from "@/components/BestRightNowPanel";
-import { getWeatherLabel } from "@/hooks/useWeather";
+
 import { usePatiosWithStatus } from "@/hooks/usePatios";
 import { useTopPatioIds } from "@/hooks/useBestRightNow";
 import { useTimeOfDay } from "@/hooks/useTimeOfDay";
