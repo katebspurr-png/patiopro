@@ -91,7 +91,7 @@ export function Header() {
               {/* Nav items */}
               <nav className="flex flex-col">
                 {[
-                  { to: "/saved", title: "Saved Lists", sub: "Your collections of patios" },
+                  { to: "/saved", title: "Saved Patios", sub: "Your starred spots" },
                   { to: "/report", title: "Sun Report", sub: "Drop a quick update" },
                   { to: "/happy-hours", title: "Happy Hours", sub: "Live deals on patios" },
                   { to: "/about", title: "About PatioPro", sub: "How sun scores work" },
