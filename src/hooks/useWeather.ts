@@ -282,7 +282,7 @@ export function useWeather(lat = 44.6488, lng = -63.5752) {
     async function fetchWeather() {
       try {
         setIsLoading(true);
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,cloud_cover,uv_index,precipitation,weather_code,is_day&hourly=temperature_2m,cloud_cover,precipitation,weather_code,uv_index,wind_speed_10m&forecast_days=1&timezone=auto`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,cloud_cover,uv_index,precipitation,weather_code,is_day&hourly=temperature_2m,cloud_cover,precipitation,weather_code,uv_index,wind_speed_10m&daily=sunset&forecast_days=1&timezone=auto`;
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error("Weather fetch failed");
         const json: OpenMeteoResponse = await res.json();
@@ -298,6 +298,7 @@ export function useWeather(lat = 44.6488, lng = -63.5752) {
           precipitation: c.precipitation,
           weatherCode: c.weather_code,
           isDay: c.is_day === 1,
+          sunset: json.daily?.sunset?.[0],
         };
         const forecastData = buildForecast(json.hourly);
         setWeather(data);
