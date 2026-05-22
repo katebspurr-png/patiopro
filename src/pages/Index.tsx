@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Sun, Wind, Star, Heart, SlidersHorizontal, Search, Clock } from "lucide-react";
+import { Sun, Star, Heart, SlidersHorizontal, Search, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useFavoriteIds } from "@/hooks/useFavoriteIds";
 import { useHappyHours } from "@/hooks/useHappyHours";
@@ -152,7 +152,7 @@ const Index = () => {
           </div>
         ) : error ? (
           <div className="flex items-center justify-center h-full text-destructive">
-            Error loading patios. Please try again.
+            Lost the signal.
           </div>
         ) : (
           <PatioMap 
@@ -168,10 +168,9 @@ const Index = () => {
             <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 glow-acid" />
             <span className="font-mono">{weather.temperature}°C</span>
             <span className="text-muted-foreground">·</span>
-            <span>{getWeatherLabel(weather.weatherCode).label}</span>
+            <span>{getWeatherLabel(weather.weatherCode).label.toUpperCase()}</span>
             <span className="text-muted-foreground">·</span>
-            <Wind className="h-3 w-3 text-muted-foreground" />
-            <span className="font-mono">{weather.windSpeed}</span>
+            <span className="font-mono">{weather.windSpeed} km/h wind</span>
           </div>
         )}
 
@@ -205,7 +204,7 @@ const Index = () => {
               {drawerExpanded ? "All patios" : "Best right now"}
             </span>
             <span className="font-mono text-[10px] text-muted-foreground">
-              {filteredPatios.length} {filteredPatios.length === 1 ? "patio" : "patios"}
+              {filteredPatios.length} tracked
             </span>
           </div>
 
@@ -301,7 +300,7 @@ const Index = () => {
                 <div>
                   {filteredPatios.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground text-sm font-body">
-                      {sunnyOnly ? "No sunny patios right now" : "No patios found"}
+                      {sunnyOnly ? "Nothing sunny here." : "Nothing here."}
                     </div>
                   ) : (
                     filteredPatios.map((patio, i) => (
@@ -365,7 +364,7 @@ const Index = () => {
                   />
                 ))}
                 {filteredPatios.length === 0 && (
-                  <div className="text-center py-2 text-xs text-muted-foreground">No patios found</div>
+                  <div className="text-center py-2 text-xs text-muted-foreground">Nothing here.</div>
                 )}
               </div>
 
