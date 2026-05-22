@@ -157,8 +157,8 @@ export default function HappyHours() {
               // alternate accent: acid / sky / mixed
               const accents = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--mixed))"];
               const accent = accents[idx % accents.length];
-              // crude "live now" — show pulse if current hour roughly matches time_range start
-              const isLive = !!hh.time_range && !hh.time_range.includes("VERIFY");
+              // True "live now" — actually within the time range
+              const isLive = classifyHappyHour(hh, nowMin) === "live";
               const cleanDays = hh.days && !hh.days.includes("VERIFY") ? hh.days : "";
               const cleanTime = hh.time_range && !hh.time_range.includes("VERIFY") ? hh.time_range : "";
               const cleanDetails =
