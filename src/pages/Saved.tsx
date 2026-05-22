@@ -31,7 +31,7 @@ export default function Saved() {
             {saved.length} {saved.length === 1 ? "patio" : "patios"}
           </span>
         </div>
-        <EditorialHeading className="mb-6">Your saved patios</EditorialHeading>
+        <EditorialHeading as="h1" white="Your saved" acid="patios." className="mb-6" />
 
         {!isLoggedIn && (
           <div
