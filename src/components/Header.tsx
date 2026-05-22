@@ -34,6 +34,7 @@ export function Header() {
   }, []);
 
   const weatherLabel = weather ? getWeatherLabel(weather.weatherCode).label : undefined;
+  const weatherNote = weather ? getWeatherNote(weather) : undefined;
 
   return (
     <header
@@ -46,6 +47,11 @@ export function Header() {
           <Link to="/" className="font-display italic font-black text-[20px] text-foreground leading-none mt-1">
             PatioPro
           </Link>
+          {weatherNote && (
+            <span className="text-[11px] text-muted-foreground italic font-serif mt-1 leading-tight">
+              {weatherNote}
+            </span>
+          )}
         </div>
 
         <div className="flex items-start gap-2">
@@ -57,6 +63,7 @@ export function Header() {
               {formatMetaLine(now, weather?.temperature, weatherLabel)}
             </span>
           </div>
+
 
           <Sheet>
             <SheetTrigger asChild>
