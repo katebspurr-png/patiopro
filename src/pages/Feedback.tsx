@@ -119,10 +119,8 @@ export default function Feedback() {
           .from("feedback-screenshots")
           .upload(path, file, { cacheControl: "3600", upsert: false });
         if (upErr) throw upErr;
-        const { data: pub } = supabase.storage
-          .from("feedback-screenshots")
-          .getPublicUrl(path);
-        screenshot_url = pub.publicUrl;
+        // Bucket is private — store the object path; admins generate signed URLs to view.
+        screenshot_url = path;
       }
 
       const { data: userRes } = await supabase.auth.getUser();
