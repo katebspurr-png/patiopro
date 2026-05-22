@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Menu, ChevronDown } from "lucide-react";
+import { Menu, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useUserRole } from "@/hooks/useUserRole";
 import { DatestampPill } from "./DatestampPill";
 import { useWeather, getWeatherLabel, getWeatherNote, getWeatherLeadColor } from "@/hooks/useWeather";
