@@ -34,7 +34,7 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 100%;             /* used with /[0.07] opacity */
+    --border: 217 33% 20%;           /* subtle navy hairline */
     --input: 217 33% 20%;
     --ring: 67 100% 50%;
 
@@ -62,7 +62,7 @@
     --sidebar-primary-foreground: 219 43% 7%;
     --sidebar-accent: 217 51% 11%;
     --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 0 0% 100%;
+    --sidebar-border: 217 33% 15%;
     --sidebar-ring: 67 100% 50%;
 
     --brand: #e8ff00;
@@ -87,7 +87,7 @@
     --accent-foreground: 219 43% 7%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 100%;
+    --border: 217 33% 20%;
     --input: 217 33% 20%;
     --ring: 67 100% 50%;
     --sunny: 67 100% 50%;
@@ -101,7 +101,7 @@
 
 @layer base {
   * {
-    border-color: hsl(var(--border) / 0.07);
+    @apply border-border;
   }
 
   body {
