@@ -70,6 +70,48 @@ export type Database = {
           },
         ]
       }
+      feedback: {
+        Row: {
+          app_version: string | null
+          created_at: string
+          current_route: string | null
+          email: string | null
+          id: string
+          note: string
+          screen: string | null
+          screenshot_url: string | null
+          type: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          app_version?: string | null
+          created_at?: string
+          current_route?: string | null
+          email?: string | null
+          id?: string
+          note: string
+          screen?: string | null
+          screenshot_url?: string | null
+          type: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          app_version?: string | null
+          created_at?: string
+          current_route?: string | null
+          email?: string | null
+          id?: string
+          note?: string
+          screen?: string | null
+          screenshot_url?: string | null
+          type?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       happy_hours: {
         Row: {
           address: string | null
