@@ -114,7 +114,7 @@ export function Header() {
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMenuOpen(false)}
-                className="fixed inset-0 z-[60] transition-opacity"
+                className="fixed inset-0 z-[9998] transition-opacity"
                 style={{
                   background: "rgba(0,0,0,0.6)",
                   opacity: menuOpen ? 1 : 0,
