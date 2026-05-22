@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ChevronLeft, MapPin, Phone, Globe, Instagram, Clock, Navigation, Sun, Wind, Droplets, Heart } from "lucide-react";
 import { DatestampPill } from "@/components/DatestampPill";
 import { TodaysSunBars } from "@/components/TodaysSunBars";
 import { useIsFavorite } from "@/hooks/useFavorites";
+import { SaveToCollectionSheet } from "@/components/SaveToCollectionSheet";
+import { useAllListPatios } from "@/hooks/useSavedLists";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { SunStatusBadge } from "@/components/SunStatusBadge";
