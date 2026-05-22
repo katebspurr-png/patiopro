@@ -14,7 +14,7 @@ import { PatioRow } from "@/components/PatioRow";
 import { Header } from "@/components/Header";
 import { TimeOfDayToggle } from "@/components/TimeOfDayToggle";
 import { BestRightNowPanel } from "@/components/BestRightNowPanel";
-import { getWeatherLabel } from "@/hooks/useWeather";
+
 import { usePatiosWithStatus } from "@/hooks/usePatios";
 import { useTopPatioIds } from "@/hooks/useBestRightNow";
 import { useTimeOfDay } from "@/hooks/useTimeOfDay";
@@ -162,17 +162,8 @@ const Index = () => {
           />
         )}
 
-        {/* Weather Pill — top left */}
-        {weather && (
-          <div className="absolute top-3 left-3 z-[1000] rounded-pill bg-card/90 backdrop-blur border border-primary/20 shadow-acid-sm px-3 py-1.5 flex items-center gap-2 text-xs text-foreground label-caps">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0 glow-acid" />
-            <span className="font-mono">{weather.temperature}°C</span>
-            <span className="text-muted-foreground">·</span>
-            <span>{getWeatherLabel(weather.weatherCode).label.toUpperCase()}</span>
-            <span className="text-muted-foreground">·</span>
-            <span className="font-mono">{weather.windSpeed} km/h wind</span>
-          </div>
-        )}
+        {/* Weather pill moved into the masthead — single source of truth */}
+
 
         {/* Best Right Now — fixed above drawer */}
         <button

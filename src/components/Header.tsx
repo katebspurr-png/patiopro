@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import { Menu, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Link } from "react-router-dom";
 import { useUserRole } from "@/hooks/useUserRole";
 import { DatestampPill } from "./DatestampPill";
-import { useWeather, getWeatherLabel, getWeatherNote } from "@/hooks/useWeather";
+import { useWeather, getWeatherLabel, getWeatherNote, getWeatherLeadColor } from "@/hooks/useWeather";
+import { HourlyForecast } from "./HourlyForecast";
 
 function formatLiveTime(d: Date) {
   let h = d.getHours();
@@ -15,18 +16,20 @@ function formatLiveTime(d: Date) {
   return `${h}:${m.toString().padStart(2, "0")}${ampm}`;
 }
 
-function formatMetaLine(d: Date, temp?: number, label?: string) {
-  const day = d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
-  const parts = [day];
-  if (typeof temp === "number") parts.push(`${temp}°C`);
-  if (label) parts.push(label.toUpperCase());
-  return parts.join(" · ");
+function formatSunset(iso?: string) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  let h = d.getHours();
+  const m = d.getMinutes();
+  h = h % 12 || 12;
+  return `${h}:${m.toString().padStart(2, "0")}`;
 }
 
 export function Header() {
   const { isAdmin } = useUserRole();
   const { weather } = useWeather();
   const [now, setNow] = useState(() => new Date());
+  const [pillOpen, setPillOpen] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
@@ -35,6 +38,8 @@ export function Header() {
 
   const weatherLabel = weather ? getWeatherLabel(weather.weatherCode).label : undefined;
   const weatherNote = weather ? getWeatherNote(weather) : undefined;
+  const leadColor = weather ? getWeatherLeadColor(weather) : "rgba(255,255,255,0.07)";
+  const sunset = formatSunset(weather?.sunset);
 
   return (
     <header
@@ -48,21 +53,23 @@ export function Header() {
             PatioPro
           </Link>
           {weatherNote && (
-            <span className="text-[11px] text-muted-foreground italic font-serif mt-1 leading-tight">
+            <span className="flex items-center gap-2 mt-1.5 font-display italic leading-none" style={{ color: "#e8ff00", fontSize: 16, fontWeight: 700 }}>
+              <span
+                className="inline-block rounded-full shrink-0"
+                style={{ width: 7, height: 7, background: "#e8ff00", boxShadow: "0 0 6px #e8ff00" }}
+              />
               {weatherNote}
             </span>
           )}
         </div>
 
         <div className="flex items-start gap-2">
-          <div className="flex flex-col items-end">
-            <span className="font-display italic font-black text-[26px] text-primary leading-[0.9]">
-              {formatLiveTime(now)}
-            </span>
-            <span className="label-caps text-[9px] text-muted-foreground mt-0.5 font-sans-ui">
-              {formatMetaLine(now, weather?.temperature, weatherLabel)}
-            </span>
-          </div>
+          <span className="font-display italic font-black text-[26px] text-primary leading-[0.9]">
+            {formatLiveTime(now)}
+          </span>
+
+
+
 
 
           <Sheet>
@@ -144,6 +151,56 @@ export function Header() {
 
         </div>
       </div>
+
+      {weather && (
+        <div className="px-4 pb-2">
+          <button
+            type="button"
+            onClick={() => setPillOpen((v) => !v)}
+            className="w-full flex items-center justify-between gap-2 text-left transition-colors hover:bg-white/5"
+            style={{
+              background: "#040A14",
+              border: "1px solid rgba(255,255,255,0.07)",
+              borderLeft: `3px solid ${leadColor}`,
+              padding: "8px 12px",
+            }}
+            aria-expanded={pillOpen}
+          >
+            <span className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground truncate">
+              <span className="text-foreground">{weather.temperature}°C</span>
+              <span className="mx-1.5 opacity-60">·</span>
+              <span className="uppercase">{weatherLabel}</span>
+              <span className="mx-1.5 opacity-60">·</span>
+              {weather.windSpeed} KM/H WIND
+              <span className="mx-1.5 opacity-60">·</span>
+              UV {Math.round(weather.uvIndex)}
+              {sunset && (
+                <>
+                  <span className="mx-1.5 opacity-60">·</span>
+                  SUNSET {sunset}
+                </>
+              )}
+            </span>
+            <ChevronDown
+              className="h-3.5 w-3.5 text-muted-foreground shrink-0 transition-transform"
+              style={{ transform: pillOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+            />
+          </button>
+
+          {pillOpen && (
+            <div
+              style={{
+                background: "#040A14",
+                border: "1px solid rgba(255,255,255,0.07)",
+                borderTop: "none",
+              }}
+            >
+              <HourlyForecast />
+            </div>
+          )}
+        </div>
+      )}
     </header>
   );
 }
+
