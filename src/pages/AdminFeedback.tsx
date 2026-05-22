@@ -36,6 +36,8 @@ export default function AdminFeedback() {
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
@@ -45,10 +47,32 @@ export default function AdminFeedback() {
         .select("*")
         .order("created_at", { ascending: false })
         .limit(500);
-      if (!error && data) setRows(data as FeedbackRow[]);
+      if (!error && data) {
+        const list = data as FeedbackRow[];
+        setRows(list);
+        // Resolve signed URLs for any stored object paths (legacy rows may hold full URLs)
+        const paths = list
+          .map((r) => r.screenshot_url)
+          .filter((v): v is string => !!v && !/^https?:\/\//i.test(v));
+        if (paths.length) {
+          const { data: signed } = await supabase.storage
+            .from("feedback-screenshots")
+            .createSignedUrls(paths, 60 * 60);
+          if (signed) {
+            const map: Record<string, string> = {};
+            signed.forEach((s, i) => {
+              if (s.signedUrl) map[paths[i]] = s.signedUrl;
+            });
+            setSignedUrls(map);
+          }
+        }
+      }
       setLoading(false);
     })();
   }, [isAdmin]);
+
+  const resolveUrl = (v: string | null) =>
+    !v ? null : /^https?:\/\//i.test(v) ? v : signedUrls[v] ?? null;
 
   const filtered = useMemo(
     () => (filter === "all" ? rows : rows.filter((r) => r.type === filter)),
