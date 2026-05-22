@@ -9,7 +9,10 @@ import Report from "./pages/Report";
 import Admin from "./pages/Admin";
 import HappyHours from "./pages/HappyHours";
 import Onboarding from "./pages/Onboarding";
+import Feedback from "./pages/Feedback";
+import AdminFeedback from "./pages/AdminFeedback";
 import NotFound from "./pages/NotFound";
+import { FeedbackFloatingButton } from "./components/FeedbackFloatingButton";
 
 const queryClient = new QueryClient();
 
@@ -25,13 +28,17 @@ const App = () => (
           <Route path="/patio/:id" element={<PatioDetail />} />
           <Route path="/report" element={<Report />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/feedback" element={<AdminFeedback />} />
           <Route path="/happy-hours" element={<HappyHours />} />
+          <Route path="/feedback" element={<Feedback />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <FeedbackFloatingButton />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
 );
 
 export default App;
+
