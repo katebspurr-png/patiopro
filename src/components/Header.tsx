@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Menu, ChevronDown } from "lucide-react";
+import { Menu, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useUserRole } from "@/hooks/useUserRole";
 import { DatestampPill } from "./DatestampPill";
 import { useWeather, getWeatherLabel, getWeatherNote, getWeatherLeadColor } from "@/hooks/useWeather";
@@ -28,13 +27,39 @@ function formatSunset(iso?: string) {
 export function Header() {
   const { isAdmin } = useUserRole();
   const { weather } = useWeather();
+  const navigate = useNavigate();
   const [now, setNow] = useState(() => new Date());
   const [pillOpen, setPillOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(id);
   }, []);
+
+  // Mount on open, unmount after close animation
+  useEffect(() => {
+    if (menuOpen) {
+      setMenuMounted(true);
+    } else if (menuMounted) {
+      const t = setTimeout(() => setMenuMounted(false), 200);
+      return () => clearTimeout(t);
+    }
+  }, [menuOpen, menuMounted]);
+
+  // Lock body scroll while open
+  useEffect(() => {
+    if (!menuMounted) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [menuMounted]);
+
+  const closeAndNavigate = (to: string) => {
+    setMenuOpen(false);
+    setTimeout(() => navigate(to), 200);
+  };
 
   const weatherLabel = weather ? getWeatherLabel(weather.weatherCode).label : undefined;
   const weatherNote = weather ? getWeatherNote(weather) : undefined;
@@ -72,82 +97,129 @@ export function Header() {
 
 
 
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 text-foreground hover:bg-white/10 -mr-1">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[280px] p-0 border-l border-border flex flex-col gap-0"
-              style={{ background: "#040A14" }}
-            >
-              {/* Header row */}
-              <div className="flex items-center justify-between px-6 pt-[60px] pb-4">
-                <DatestampPill>Menu</DatestampPill>
-              </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 text-foreground hover:bg-white/10 -mr-1"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
 
-              {/* Nav items */}
-              <nav className="flex flex-col">
-                {[
-                  { to: "/saved", title: "Saved Patios", sub: "Your starred spots" },
-                  { to: "/report", title: "Sun Report", sub: "Drop a quick update" },
-                  { to: "/happy-hours", title: "Happy Hours", sub: "Live deals on patios" },
-                  { to: "/about", title: "About PatioPro", sub: "How sun scores work" },
-                  { to: "/feedback", title: "Send Feedback", sub: "Help shape PatioPro", beta: true },
-                  { to: "/settings", title: "Settings", sub: "Notifications, location, account" },
-                  ...(isAdmin ? [{ to: "/admin", title: "Admin", sub: "Manage patios" }] : []),
-                ].map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="group block px-6 py-4 border-b border-border transition-colors hover:bg-[rgba(232,255,0,0.04)]"
+          {menuMounted && (
+            <>
+              {/* Backdrop */}
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+                className="fixed inset-0 z-[60] transition-opacity"
+                style={{
+                  background: "rgba(0,0,0,0.6)",
+                  opacity: menuOpen ? 1 : 0,
+                  transitionDuration: menuOpen ? "300ms" : "200ms",
+                  transitionTimingFunction: menuOpen ? "ease-out" : "ease-in",
+                }}
+              />
+
+              {/* Panel */}
+              <aside
+                className="fixed top-0 right-0 z-[61] h-screen w-[280px] flex flex-col"
+                style={{
+                  background: "#040A14",
+                  borderLeft: "1px solid rgba(255,255,255,0.07)",
+                  padding: "60px 0 24px",
+                  transform: menuOpen ? "translateX(0)" : "translateX(100%)",
+                  transition: `transform ${menuOpen ? "300ms ease-out" : "200ms ease-in"}`,
+                }}
+              >
+                {/* Header row */}
+                <div className="flex items-center justify-between px-6 pb-4">
+                  <DatestampPill>Menu</DatestampPill>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Close"
+                    className="font-mono text-muted-foreground hover:text-foreground transition-colors"
+                    style={{ fontSize: 16, lineHeight: 1, padding: 4 }}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-display italic font-bold text-[20px] text-foreground leading-tight group-hover:text-primary transition-colors">
-                        {item.title}
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Nav items */}
+                <nav className="flex flex-col overflow-y-auto">
+                  {[
+                    { to: "/saved", title: "Saved Patios", sub: "Your collections" },
+                    { to: "/report", title: "Sun Report", sub: "Drop a quick update" },
+                    { to: "/happy-hours", title: "Happy Hours", sub: "Live deals on patios" },
+                    { to: "/about", title: "About PatioPro", sub: "How sun scores work" },
+                    { to: "/feedback", title: "Send Feedback", sub: "Help shape PatioPro", beta: true },
+                    { to: "/settings", title: "Settings", sub: "Notifications, location, account" },
+                    ...(isAdmin ? [{ to: "/admin", title: "Admin", sub: "Manage patios" }] : []),
+                  ].map((item) => (
+                    <button
+                      key={item.to}
+                      type="button"
+                      onClick={() => closeAndNavigate(item.to)}
+                      className="group block w-full text-left transition-colors hover:bg-[rgba(232,255,0,0.04)]"
+                      style={{
+                        padding: "16px 24px",
+                        borderBottom: "1px solid rgba(255,255,255,0.07)",
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="font-display italic font-bold text-[20px] text-foreground leading-tight group-hover:text-primary transition-colors">
+                          {item.title}
+                        </div>
+                        {item.beta && (
+                          <span
+                            className="font-mono uppercase shrink-0"
+                            style={{
+                              fontSize: "9px",
+                              letterSpacing: "0.14em",
+                              padding: "2px 6px",
+                              background: "rgba(232,255,0,0.2)",
+                              color: "#e8ff00",
+                            }}
+                          >
+                            Beta
+                          </span>
+                        )}
                       </div>
-                      {item.beta && (
-                        <span
-                          className="font-mono uppercase shrink-0"
-                          style={{
-                            fontSize: "9px",
-                            letterSpacing: "0.14em",
-                            padding: "2px 6px",
-                            background: "rgba(232,255,0,0.2)",
-                            color: "#e8ff00",
-                          }}
-                        >
-                          Beta
-                        </span>
-                      )}
-                    </div>
-                    <div className="label-caps text-[10px] text-muted-foreground mt-1 font-sans-ui tracking-[0.12em]">
-                      {item.sub}
-                    </div>
-                  </Link>
-                ))}
-              </nav>
+                      <div
+                        className="font-sans-ui uppercase mt-1"
+                        style={{
+                          fontSize: 10,
+                          letterSpacing: "0.1em",
+                          color: "#64748B",
+                        }}
+                      >
+                        {item.sub}
+                      </div>
+                    </button>
+                  ))}
+                </nav>
 
-
-              {/* Footer */}
-              <div className="mt-auto px-6 pb-6 pt-8 flex flex-col gap-2">
-                <span className="font-mono uppercase text-[10px] tracking-[0.14em] text-muted-foreground">
-                  Halifax Now · Patios
-                </span>
-                <span className="font-mono text-[10px] text-muted-foreground/60">v1.0</span>
-                <a
-                  href="https://halifax-now.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-2 self-start"
-                >
-                  <DatestampPill>← halifax-now.com</DatestampPill>
-                </a>
-              </div>
-            </SheetContent>
-          </Sheet>
+                {/* Footer */}
+                <div className="mt-auto px-6 pt-8 flex flex-col gap-2">
+                  <span className="font-mono uppercase text-[10px] tracking-[0.14em] text-muted-foreground">
+                    Halifax Now · Patios
+                  </span>
+                  <span className="font-mono text-[10px] text-muted-foreground/60">v1.0</span>
+                  <a
+                    href="https://halifax-now.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 self-start"
+                  >
+                    <DatestampPill>← halifax-now.com</DatestampPill>
+                  </a>
+                </div>
+              </aside>
+            </>
+          )}
 
         </div>
       </div>
