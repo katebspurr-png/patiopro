@@ -215,10 +215,10 @@ export default function AdminFeedback() {
               </p>
               {open && (
                 <div className="mt-3 flex flex-col gap-2">
-                  {r.screenshot_url && (
-                    <a href={r.screenshot_url} target="_blank" rel="noreferrer" className="block">
+                  {resolveUrl(r.screenshot_url) && (
+                    <a href={resolveUrl(r.screenshot_url)!} target="_blank" rel="noreferrer" className="block">
                       <img
-                        src={r.screenshot_url}
+                        src={resolveUrl(r.screenshot_url)!}
                         alt="Screenshot"
                         className="max-h-[260px] object-contain border border-border"
                       />
@@ -232,10 +232,10 @@ export default function AdminFeedback() {
                   </div>
                 </div>
               )}
-              {!open && r.screenshot_url && (
+              {!open && resolveUrl(r.screenshot_url) && (
                 <div className="mt-2">
                   <img
-                    src={r.screenshot_url}
+                    src={resolveUrl(r.screenshot_url)!}
                     alt=""
                     className="h-12 w-12 object-cover border border-border"
                   />
