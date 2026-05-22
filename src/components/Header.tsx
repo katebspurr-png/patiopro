@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Menu, ChevronDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -107,14 +108,14 @@ export function Header() {
             <Menu className="h-5 w-5" />
           </Button>
 
-          {menuMounted && (
+          {menuMounted && createPortal(
             <>
               {/* Backdrop */}
               <button
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMenuOpen(false)}
-                className="fixed inset-0 z-[60] transition-opacity"
+                className="fixed inset-0 z-[9998] transition-opacity"
                 style={{
                   background: "rgba(0,0,0,0.6)",
                   opacity: menuOpen ? 1 : 0,
@@ -125,7 +126,7 @@ export function Header() {
 
               {/* Panel */}
               <aside
-                className="fixed top-0 right-0 z-[61] h-screen w-[280px] flex flex-col"
+                className="fixed top-0 right-0 z-[9999] h-screen w-[280px] flex flex-col"
                 style={{
                   background: "#040A14",
                   borderLeft: "1px solid rgba(255,255,255,0.07)",
@@ -218,7 +219,8 @@ export function Header() {
                   </a>
                 </div>
               </aside>
-            </>
+            </>,
+            document.body
           )}
 
         </div>
