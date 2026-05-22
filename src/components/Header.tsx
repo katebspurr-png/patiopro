@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Link } from "react-router-dom";
 import { useUserRole } from "@/hooks/useUserRole";
 import { DatestampPill } from "./DatestampPill";
-import { useWeather, getWeatherLabel } from "@/hooks/useWeather";
+import { useWeather, getWeatherLabel, getWeatherNote } from "@/hooks/useWeather";
 
 function formatLiveTime(d: Date) {
   let h = d.getHours();
