@@ -452,6 +452,13 @@ export default function PatioDetail() {
           DROP A SUN REPORT →
         </button>
       </div>
+
+      <SaveToCollectionSheet
+        open={saveSheetOpen}
+        onClose={() => setSaveSheetOpen(false)}
+        patioId={patio.id}
+        patioName={patio.name}
+      />
     </div>
   );
 }
