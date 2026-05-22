@@ -6,12 +6,59 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { DatestampPill } from "@/components/DatestampPill";
 import { EditorialHeading } from "@/components/EditorialHeading";
-import { useHappyHours } from "@/hooks/useHappyHours";
+import { useHappyHours, type HappyHour } from "@/hooks/useHappyHours";
+import { cn } from "@/lib/utils";
+
+type TimeTab = "live" | "soon" | "all";
+
+/** Parse a time string like "4:00 PM" or "16:00" to minutes-since-midnight. Returns null on failure. */
+function parseTimeToMinutes(raw: string): number | null {
+  const s = raw.trim().toLowerCase().replace(/\s+/g, "");
+  const m = s.match(/^(\d{1,2})(?::(\d{2}))?(am|pm)?$/);
+  if (!m) return null;
+  let h = parseInt(m[1], 10);
+  const min = m[2] ? parseInt(m[2], 10) : 0;
+  const ampm = m[3];
+  if (ampm === "pm" && h < 12) h += 12;
+  if (ampm === "am" && h === 12) h = 0;
+  if (h > 23 || min > 59) return null;
+  return h * 60 + min;
+}
+
+/** Returns [startMin, endMin] from time_range like "4:00 PM - 6:00 PM" */
+function parseTimeRange(range: string | null): [number, number] | null {
+  if (!range) return null;
+  const parts = range.split(/[–-]/);
+  if (parts.length !== 2) return null;
+  const start = parseTimeToMinutes(parts[0]);
+  let end = parseTimeToMinutes(parts[1]);
+  if (start == null || end == null) return null;
+  if (end <= start) end += 24 * 60; // wraps past midnight
+  return [start, end];
+}
+
+function classifyHappyHour(hh: HappyHour, nowMin: number): TimeTab {
+  const r = parseTimeRange(hh.time_range);
+  if (!r) return "all";
+  const [start, end] = r;
+  const nm = nowMin;
+  // Live: currently between start and end (account for wrap)
+  if (nm >= start && nm < end) return "live";
+  if (nm + 24 * 60 >= start && nm + 24 * 60 < end) return "live";
+  // Starting Soon: starts within next 2h
+  const delta = start - nm;
+  if (delta >= 0 && delta <= 120) return "soon";
+  return "all";
+}
 
 export default function HappyHours() {
   const { data: happyHours, isLoading } = useHappyHours();
   const [search, setSearch] = useState("");
   const [selectedHood, setSelectedHood] = useState<string | null>(null);
+  const [tab, setTab] = useState<TimeTab>("live");
+
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
 
   const neighborhoods = useMemo(() => {
     if (!happyHours) return [];
@@ -28,20 +75,46 @@ export default function HappyHours() {
         (h.details || "").toLowerCase().includes(q) ||
         (h.neighborhood || "").toLowerCase().includes(q);
       const matchesHood = !selectedHood || h.neighborhood === selectedHood;
-      return matchesSearch && matchesHood;
+      if (!matchesSearch || !matchesHood) return false;
+      if (tab === "all") return true;
+      return classifyHappyHour(h, nowMin) === tab;
     });
-  }, [happyHours, search, selectedHood]);
+  }, [happyHours, search, selectedHood, tab, nowMin]);
+
+  const tabs: { id: TimeTab; label: string }[] = [
+    { id: "live", label: "Live Now" },
+    { id: "soon", label: "Starting Soon" },
+    { id: "all", label: "All Week" },
+  ];
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <div className="px-4 py-4 max-w-2xl mx-auto">
         <div className="mb-5">
-          <DatestampPill className="mb-3">Halifax Now · Deals</DatestampPill>
+          <DatestampPill className="mb-3">🍻 Halifax · Deals</DatestampPill>
           <EditorialHeading as="h1" white="Happy" acid="Hour." />
-          <p className="text-sm text-muted-foreground mt-2 font-mono label-caps">
-            {happyHours?.length ?? 0} venues
+          <p className="font-mono text-[11px] text-muted-foreground mt-2 tracking-[0.1em]">
+            {happyHours?.length ?? 0} VENUES
           </p>
+        </div>
+
+        {/* Time tabs */}
+        <div className="flex gap-5 border-b border-border mb-3">
+          {tabs.map(t => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "label-caps text-[12px] pb-2 -mb-px border-b-2 transition-colors",
+                tab === t.id
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
         <div className="relative mb-3">

@@ -255,13 +255,7 @@ export default function PatioDetail() {
         </div>
       )}
 
-      {/* Sun Forecast */}
-      <div className="border-b border-border">
-        <div className="px-5 pt-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-foreground">Sun forecast today</p>
-        </div>
-        <HourlyForecast />
-      </div>
+      {/* (Lower hourly forecast block removed — inline bars next to arc are enough) */}
 
       {/* Current Weather */}
       {weather && (
