@@ -34,6 +34,7 @@ const App = () => (
           <Route path="/happy-hours" element={<HappyHours />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/saved" element={<Saved />} />
+          <Route path="/saved/:listId" element={<SavedList />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
