@@ -35,6 +35,10 @@ export default function PatioDetail() {
   const { resolvedTime } = useTimeOfDay();
   const { isFavorite, isLoggedIn, toggle: toggleFavorite, isToggling } = useIsFavorite(id);
   const { data: happyHour } = useHappyHourByPatioId(id);
+  const { data: allListItems } = useAllListPatios();
+  const [saveSheetOpen, setSaveSheetOpen] = useState(false);
+  const isInAnyList = !!(id && allListItems?.some((it) => it.patio_id === id));
+  const heartFilled = isInAnyList || isFavorite;
   
   const isLoading = patioLoading || reportsLoading;
   
