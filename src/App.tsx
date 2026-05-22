@@ -13,6 +13,7 @@ import Feedback from "./pages/Feedback";
 import AdminFeedback from "./pages/AdminFeedback";
 import NotFound from "./pages/NotFound";
 import Saved from "./pages/Saved";
+import SavedList from "./pages/SavedList";
 import { FeedbackFloatingButton } from "./components/FeedbackFloatingButton";
 
 const queryClient = new QueryClient();
