@@ -125,7 +125,7 @@ export function Header() {
 
               {/* Panel */}
               <aside
-                className="fixed top-0 right-0 z-[61] h-screen w-[280px] flex flex-col"
+                className="fixed top-0 right-0 z-[9999] h-screen w-[280px] flex flex-col"
                 style={{
                   background: "#040A14",
                   borderLeft: "1px solid rgba(255,255,255,0.07)",
