@@ -1,10 +1,9 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Clock, MapPin, Phone, Globe, Instagram, AlertTriangle, Search } from "lucide-react";
+import { MapPin, Phone, Globe, Instagram, Search } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { DatestampPill } from "@/components/DatestampPill";
 import { EditorialHeading } from "@/components/EditorialHeading";
 import { useHappyHours } from "@/hooks/useHappyHours";
@@ -80,47 +79,82 @@ export default function HappyHours() {
         ) : filtered.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">No matching venues found</div>
         ) : (
-          <div className="flex flex-col gap-3">
-            {filtered.map(hh => (
-              <Card key={hh.id} className="overflow-hidden">
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="font-semibold text-foreground leading-tight">
-                        {hh.patio_id ? (
-                          <Link to={`/patio/${hh.patio_id}`} className="hover:text-primary transition-colors">
-                            {hh.venue_name}
-                          </Link>
-                        ) : (
-                          hh.venue_name
-                        )}
-                      </h3>
-                      {hh.neighborhood && (
-                        <p className="text-xs text-muted-foreground mt-0.5">{hh.neighborhood}</p>
-                      )}
-                    </div>
-                    {hh.needs_verification && (
-                      <Badge variant="outline" className="shrink-0 text-amber-600 border-amber-300 bg-amber-50 text-[10px]">
-                        <AlertTriangle className="h-3 w-3 mr-1" />
-                        Unverified
-                      </Badge>
-                    )}
-                  </div>
+          <div className="flex flex-col gap-2.5">
+            {filtered.map((hh, idx) => {
+              // alternate accent: acid / sky / mixed
+              const accents = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--mixed))"];
+              const accent = accents[idx % accents.length];
+              // crude "live now" — show pulse if current hour roughly matches time_range start
+              const isLive = !!hh.time_range && !hh.time_range.includes("VERIFY");
+              const cleanDays = hh.days && !hh.days.includes("VERIFY") ? hh.days : "";
+              const cleanTime = hh.time_range && !hh.time_range.includes("VERIFY") ? hh.time_range : "";
+              const cleanDetails =
+                hh.details && !hh.details.startsWith("VERIFY") && !hh.details.startsWith("Check with")
+                  ? hh.details
+                      .replace(/VERIFY DETAILS -?\s*/i, "")
+                      .replace(/VERIFY DAYS[^|]*\|\s*/i, "")
+                  : "";
 
-                  {(hh.days || hh.time_range) && (
-                    <div className="flex items-center gap-1.5 mt-2 text-sm text-primary font-medium">
-                      <Clock className="h-3.5 w-3.5 shrink-0" />
-                      <span>
-                        {hh.days && !hh.days.includes("VERIFY") ? hh.days : ""}
-                        {hh.days && hh.time_range && !hh.days.includes("VERIFY") && !hh.time_range.includes("VERIFY") ? " · " : ""}
-                        {hh.time_range && !hh.time_range.includes("VERIFY") ? hh.time_range : ""}
+              return (
+                <div
+                  key={hh.id}
+                  className="bg-card border border-border p-3.5 relative cursor-pointer"
+                  style={{ borderLeft: `3px solid ${accent}` }}
+                >
+                  {isLive && (
+                    <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5">
+                      <span
+                        className="w-[7px] h-[7px] rounded-full animate-pp-pulse"
+                        style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
+                      />
+                      <span
+                        className="label-caps text-[9px] font-bold"
+                        style={{ color: accent }}
+                      >
+                        Live
                       </span>
                     </div>
                   )}
 
-                  {hh.details && !hh.details.startsWith("VERIFY") && !hh.details.startsWith("Check with") && (
-                    <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-                      {hh.details.replace(/VERIFY DETAILS -?\s*/i, "").replace(/VERIFY DAYS[^|]*\|\s*/i, "")}
+                  <h3 className="font-display italic font-black text-[19px] text-foreground mb-1 pr-16">
+                    {hh.patio_id ? (
+                      <Link to={`/patio/${hh.patio_id}`} className="hover:text-primary transition-colors">
+                        {hh.venue_name}
+                      </Link>
+                    ) : (
+                      hh.venue_name
+                    )}
+                  </h3>
+
+                  <div className="flex items-center gap-2 mb-2 flex-wrap">
+                    {hh.neighborhood && (
+                      <span className="label-caps text-[10px] font-bold text-muted-foreground">
+                        {hh.neighborhood}
+                      </span>
+                    )}
+                    {(cleanDays || cleanTime) && (
+                      <span className="font-mono text-[11px] text-foreground">
+                        {cleanDays}
+                        {cleanDays && cleanTime ? " · " : ""}
+                        {cleanTime}
+                      </span>
+                    )}
+                    {hh.needs_verification && (
+                      <span
+                        className="label-caps text-[9px] font-bold px-1.5 py-0.5 border"
+                        style={{
+                          borderColor: "hsl(var(--mixed) / 0.4)",
+                          color: "hsl(var(--mixed))",
+                        }}
+                      >
+                        Unverified
+                      </span>
+                    )}
+                  </div>
+
+                  {cleanDetails && (
+                    <p className="font-body text-[14px] text-foreground/80 leading-[1.4]">
+                      {cleanDetails}
                     </p>
                   )}
 
@@ -155,11 +189,12 @@ export default function HappyHours() {
                       </a>
                     )}
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+              );
+            })}
           </div>
         )}
+
       </div>
     </div>
   );

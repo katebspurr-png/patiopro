@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sun, Wind, Star, Heart, SlidersHorizontal, Search, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { PatioMap } from "@/components/PatioMap";
 import { PatioCard } from "@/components/PatioCard";
+import { PatioRow } from "@/components/PatioRow";
 import { Header } from "@/components/Header";
 import { TimeOfDayToggle } from "@/components/TimeOfDayToggle";
 import { BestRightNowPanel } from "@/components/BestRightNowPanel";
@@ -35,6 +36,14 @@ const TAG_LABELS: Record<string, string> = {
 
 const Index = () => {
   const navigate = useNavigate();
+
+  // First-run onboarding gate
+  useEffect(() => {
+    if (typeof window !== "undefined" && localStorage.getItem("patiopro-onboarded-v1") !== "1") {
+      navigate("/onboarding", { replace: true });
+    }
+  }, [navigate]);
+
   const [sunnyOnly, setSunnyOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [happyHourOnly, setHappyHourOnly] = useState(false);
@@ -190,6 +199,18 @@ const Index = () => {
             <div className="w-10 h-1.5 rounded-full bg-white/20" />
           </button>
 
+          {/* Editorial drawer header */}
+          <div className="flex justify-between items-baseline px-3.5 pb-1.5 border-b border-border">
+            <span className="font-display italic font-black text-[18px] text-foreground">
+              {drawerExpanded ? "All patios" : "Best right now"}
+            </span>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {filteredPatios.length} {filteredPatios.length === 1 ? "patio" : "patios"}
+            </span>
+          </div>
+
+
+
           {drawerExpanded ? (
             /* Expanded state */
             <ScrollArea className="px-4 h-[calc(65vh-40px)]">
@@ -277,51 +298,26 @@ const Index = () => {
                 </div>
 
                 {/* Compact patio list */}
-                <div className="divide-y divide-white/10">
+                <div>
                   {filteredPatios.length === 0 ? (
-                    <div className="text-center py-8 text-white/40 text-sm">
+                    <div className="text-center py-8 text-muted-foreground text-sm font-body">
                       {sunnyOnly ? "No sunny patios right now" : "No patios found"}
                     </div>
                   ) : (
                     filteredPatios.map((patio, i) => (
-                      <button
+                      <PatioRow
                         key={patio.id}
+                        rank={i + 1}
+                        name={patio.name}
+                        score={(patio as any).sun_score_live ?? patio.sun_score ?? 50}
+                        neighborhood={patio.neighborhood}
+                        bestTime={patio.best_time_to_visit}
                         onClick={() => navigate(`/patio/${patio.id}`)}
-                        className="w-full flex items-center gap-3 px-2 py-2 hover:bg-white/5 transition-colors text-left"
-                      >
-                        <span className="text-xs font-bold text-white/40 w-4 text-center">{i + 1}</span>
-                        <span className="text-white font-bold text-xs px-2 py-0.5 min-w-[36px] text-center bg-primary rounded-lg">
-                          {(patio as any).sun_score_live ?? patio.sun_score ?? "–"}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 text-[15px] font-bold text-white uppercase tracking-[0.03em] overflow-hidden text-ellipsis whitespace-nowrap">
-                            {patio.name}
-                            {(patio as any).wind_exposure === 'sheltered' && weather && weather.windSpeed > 20 && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-primary text-white leading-none">sheltered</span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5 truncate text-[11px] text-white/40 uppercase tracking-[0.05em]">
-                            <span>{patio.neighborhood ?? "Unknown"} · {patio.sun_profile ?? "mixed"}</span>
-                            {weather && weather.windSpeed > 0 && (
-                              <span className="inline-flex items-center gap-0.5 shrink-0">
-                                <Wind className={`h-2.5 w-2.5 ${weather.windSpeed > 20 ? 'text-primary' : 'text-white/40'}`} />
-                                <span className={weather.windSpeed > 20 ? 'text-primary' : 'text-white/40'}>{weather.windSpeed}</span>
-                              </span>
-                            )}
-                          </div>
-                          {(happyHourMap.byPatioId[patio.id] || happyHourMap.byName[patio.name.toLowerCase()]) && (
-                            <div className="text-[11px] text-white/30 truncate">
-                              {happyHourMap.byPatioId[patio.id] || happyHourMap.byName[patio.name.toLowerCase()]}
-                            </div>
-                          )}
-                        </div>
-                        <span className="shrink-0 max-w-[100px] truncate text-right text-xs text-primary">
-                          {patio.best_time_to_visit ?? "—"}
-                        </span>
-                      </button>
+                      />
                     ))
                   )}
                 </div>
+
               </div>
             </ScrollArea>
           ) : (
@@ -356,43 +352,23 @@ const Index = () => {
               </div>
 
               {/* Top 3 ranked patios */}
-              <div className="divide-y divide-white/10">
+              <div>
                 {filteredPatios.slice(0, 3).map((patio, i) => (
-                  <button
+                  <PatioRow
                     key={patio.id}
+                    rank={i + 1}
+                    name={patio.name}
+                    score={(patio as any).sun_score_live ?? patio.sun_score ?? 50}
+                    neighborhood={patio.neighborhood}
+                    bestTime={patio.best_time_to_visit}
                     onClick={() => navigate(`/patio/${patio.id}`)}
-                    className="w-full flex items-center gap-3 px-2 py-2 hover:bg-white/5 transition-colors text-left"
-                  >
-                    <span className="text-xs font-bold text-white/40 w-4 text-center">{i + 1}</span>
-                    <span className="text-white font-bold text-xs px-2 py-0.5 min-w-[36px] text-center bg-primary rounded-lg">
-                      {(patio as any).sun_score_live ?? patio.sun_score ?? "–"}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 text-[15px] font-bold text-white uppercase tracking-[0.03em] overflow-hidden text-ellipsis whitespace-nowrap">
-                        {patio.name}
-                        {(patio as any).wind_exposure === 'sheltered' && weather && weather.windSpeed > 20 && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-primary text-white leading-none">sheltered</span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 truncate text-[11px] text-white/40 uppercase tracking-[0.05em]">
-                        <span>{patio.neighborhood ?? "Unknown"} · {patio.sun_profile ?? "mixed"}</span>
-                        {weather && weather.windSpeed > 0 && (
-                          <span className="inline-flex items-center gap-0.5 shrink-0">
-                            <Wind className={`h-2.5 w-2.5 ${weather.windSpeed > 20 ? 'text-primary' : 'text-white/40'}`} />
-                            <span className={weather.windSpeed > 20 ? 'text-primary' : 'text-white/40'}>{weather.windSpeed}</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <span className="shrink-0 text-xs text-primary">
-                      {patio.best_time_to_visit ?? "—"}
-                    </span>
-                  </button>
+                  />
                 ))}
                 {filteredPatios.length === 0 && (
                   <div className="text-center py-2 text-xs text-muted-foreground">No patios found</div>
                 )}
               </div>
+
             </div>
           )}
         </div>
