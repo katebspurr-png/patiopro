@@ -44,7 +44,7 @@ export function Header() {
         <div className="flex flex-col gap-1 min-w-0">
           <DatestampPill>Halifax Now · Patios</DatestampPill>
           <Link to="/" className="font-display italic font-black text-[20px] text-foreground leading-none mt-1">
-            PatioPro<span className="text-primary">.</span>
+            PatioPro
           </Link>
         </div>
 

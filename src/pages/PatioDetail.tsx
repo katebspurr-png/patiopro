@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SunStatusBadge } from "@/components/SunStatusBadge";
 import { ConfidenceLevelBadge } from "@/components/ConfidenceLevelBadge";
 import { SunFeedbackWidget } from "@/components/SunFeedbackWidget";
-import { HourlyForecast } from "@/components/HourlyForecast";
+
 import { usePatio, useSunReports } from "@/hooks/usePatios";
 import { useHappyHourByPatioId } from "@/hooks/useHappyHours";
 import { useAppSettings } from "@/hooks/useAppSettings";
@@ -255,13 +255,7 @@ export default function PatioDetail() {
         </div>
       )}
 
-      {/* Sun Forecast */}
-      <div className="border-b border-border">
-        <div className="px-5 pt-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-foreground">Sun forecast today</p>
-        </div>
-        <HourlyForecast />
-      </div>
+      {/* (Lower hourly forecast block removed — inline bars next to arc are enough) */}
 
       {/* Current Weather */}
       {weather && (

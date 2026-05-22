@@ -147,10 +147,10 @@
     box-shadow: 2px 2px 0 hsl(var(--primary) / 0.6);
   }
 
-  /* Glow for status dots */
-  .glow-acid   { box-shadow: 0 0 6px hsl(var(--sunny)); }
-  .glow-mixed  { box-shadow: 0 0 6px hsl(var(--mixed)); }
-  .glow-shaded { box-shadow: 0 0 6px hsl(var(--shaded)); }
+  /* Glow for status dots — Night Edition spec */
+  .glow-acid   { box-shadow: 0 0 8px hsl(var(--sunny)); }
+  .glow-mixed  { box-shadow: 0 0 8px hsl(var(--mixed)); }
+  .glow-shaded { box-shadow: 0 0 8px hsl(var(--shaded)); }
 
   .rounded-pill { border-radius: 9999px; }
 
@@ -159,4 +159,10 @@
     50%      { opacity: 0.4; }
   }
   .animate-pp-pulse { animation: pp-pulse 2s ease-in-out infinite; }
+
+  /* Map pin pulse (top-3) */
+  @keyframes pp-pin-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.6; }
+  }
 }
