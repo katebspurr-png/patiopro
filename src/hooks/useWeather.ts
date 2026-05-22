@@ -137,6 +137,36 @@ export function getUVLabel(uv: number): { label: string; color: string } {
 }
 
 /**
+ * Short human-voice note for current conditions, Halifax-flavored.
+ * One clause, lowercase-ish, actionable. Rides inline with the temp.
+ * TODO: expand lookup; tune copy by season once we have more data.
+ */
+export function getWeatherNote(w: Pick<WeatherData, "temperature" | "weatherCode" | "windSpeed" | "isDay">): string {
+  const { temperature: t, weatherCode: c, windSpeed: wind, isDay } = w;
+
+  // Precip / hazard codes win first
+  if (c >= 95) return "thunder rolling through — stay inside";
+  if ([71, 73, 75, 77, 85, 86].includes(c)) return "snow's on — toque weather";
+  if ([66, 67].includes(c)) return "freezing rain — skip the patio";
+  if ([61, 63, 65, 80, 81, 82].includes(c)) return "rain on and off — duck inside somewhere cozy";
+  if ([51, 53, 55].includes(c)) return "spitting rain — bring a hood";
+  if (c === 45 || c === 48) return "fog rolling in off the harbour";
+
+  // Wind off the harbour
+  if (wind >= 30) return "wind off the harbour — layer up";
+
+  // Temp bands (clear-ish weather)
+  if (t < 5) return "toque weather — bundle up";
+  if (t < 12) return "sweater weather";
+  if (t < 18) {
+    if (!isDay) return "cool out — grab a jacket past sunset";
+    return "jacket optional";
+  }
+  if (t < 24) return "patio weather, finally";
+  return "shorts weather — find some shade";
+
+
+/**
  * Time period definitions (Halifax Atlantic Time hours)
  * Morning: 7-11, Midday: 11-14, Afternoon: 14-18
  */
