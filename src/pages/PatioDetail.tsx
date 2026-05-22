@@ -108,11 +108,17 @@ export default function PatioDetail() {
           <div className="flex items-center gap-2">
             <button
               className={iconBtnClass}
-              onClick={() => toggleFavorite()}
-              disabled={isToggling}
-              title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+              onClick={() => setSaveSheetOpen(true)}
+              title="Save to a collection"
             >
-              <Heart className={cn("h-4 w-4 transition-colors", isFavorite ? "fill-primary text-primary" : "text-foreground")} />
+              <Heart
+                className={cn("h-4 w-4 transition-colors")}
+                style={
+                  heartFilled
+                    ? { color: "#e8ff00", fill: "#e8ff00" }
+                    : undefined
+                }
+              />
             </button>
             {patio.address && (
               <button
