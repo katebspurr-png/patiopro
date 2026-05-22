@@ -11,6 +11,7 @@ export interface WeatherData {
   precipitation: number;
   weatherCode: number;
   isDay: boolean;
+  sunset?: string; // ISO string for today's sunset
 }
 
 export interface HourlyForecastPoint {
@@ -58,6 +59,10 @@ interface OpenMeteoResponse {
     uv_index: number[];
     wind_speed_10m: number[];
   };
+  daily?: {
+    time: string[];
+    sunset: string[];
+  };
 }
 
 interface CachedWeather {
@@ -66,7 +71,7 @@ interface CachedWeather {
   timestamp: number;
 }
 
-const CACHE_KEY = "weather_cache_v2";
+const CACHE_KEY = "weather_cache_v3";
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 function getCached(): CachedWeather | null {
@@ -137,33 +142,37 @@ export function getUVLabel(uv: number): { label: string; color: string } {
 }
 
 /**
- * Short human-voice note for current conditions, Halifax-flavored.
- * One clause, lowercase-ish, actionable. Rides inline with the temp.
- * TODO: expand lookup; tune copy by season once we have more data.
+ * Editorial lead — short, lowercase, ends with a period. 2-4 words.
+ * Priority: rain/wind > temp bands. Cloud cover splits the warm bands.
+ * TODO: tune copy seasonally once we have a baseline.
  */
-export function getWeatherNote(w: Pick<WeatherData, "temperature" | "weatherCode" | "windSpeed" | "isDay">): string {
-  const { temperature: t, weatherCode: c, windSpeed: wind, isDay } = w;
+export function getWeatherNote(w: Pick<WeatherData, "temperature" | "weatherCode" | "windSpeed" | "cloudCover">): string {
+  const { temperature: t, weatherCode: c, windSpeed: wind, cloudCover } = w;
 
-  // Precip / hazard codes win first
-  if (c >= 95) return "thunder rolling through — stay inside";
-  if ([71, 73, 75, 77, 85, 86].includes(c)) return "snow's on — toque weather";
-  if ([66, 67].includes(c)) return "freezing rain — skip the patio";
-  if ([61, 63, 65, 80, 81, 82].includes(c)) return "rain on and off — duck inside somewhere cozy";
-  if ([51, 53, 55].includes(c)) return "spitting rain — bring a hood";
-  if (c === 45 || c === 48) return "fog rolling in off the harbour";
-
-  // Wind off the harbour
-  if (wind >= 30) return "wind off the harbour — layer up";
-
-  // Temp bands (clear-ish weather)
-  if (t < 5) return "toque weather — bundle up";
-  if (t < 12) return "sweater weather";
-  if (t < 18) {
-    if (!isDay) return "cool out — grab a jacket past sunset";
-    return "jacket optional";
+  // Hazards trump everything
+  if ([61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99, 51, 53, 55].includes(c)) {
+    return "covered patios only.";
   }
-  if (t < 24) return "patio weather, finally";
-  return "shorts weather — find some shade";
+  if (wind >= 30) return "windy. sheltered spots.";
+
+  const cloudy = cloudCover >= 60 || c === 3;
+
+  if (t < 10) return "it's a heated-patio day.";
+  if (t <= 13) return "bring a jacket.";
+  if (t <= 17) return cloudy ? "bring a layer." : "jacket optional.";
+  if (t < 22) return cloudy ? "warm but cloudy." : "perfect patio day.";
+  return "t-shirt weather.";
+}
+
+/** Color token for the weather pill left border. */
+export function getWeatherLeadColor(w: Pick<WeatherData, "weatherCode" | "windSpeed">): string {
+  const { weatherCode: c, windSpeed: wind } = w;
+  if ([51, 53, 55, 61, 63, 65, 66, 67, 80, 81, 82, 71, 73, 75, 77, 85, 86, 95, 96, 99].includes(c)) {
+    return "#64748B"; // slate — rain/snow/storm
+  }
+  if (wind >= 30) return "#64748B";
+  if (c === 0 || c === 1) return "#e8ff00"; // acid sunny
+  return "#FB923C"; // mixed
 }
 
 
