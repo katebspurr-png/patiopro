@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+    <rect width="1024" height="1024" fill="#040A14"/>
+    <g transform="translate(0, 0) scale(1)">
+      <text x="512" y="760" text-anchor="middle"
+        font-family="'Playfair Display', Georgia, serif"
+        font-style="italic" font-weight="900" font-size="900"
+        fill="#ffffff">P</text>
+      <circle cx="720" cy="730" r="78" fill="#e8ff00"/>
+    </g>
+  </svg>
