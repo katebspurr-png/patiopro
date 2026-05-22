@@ -288,8 +288,8 @@ export default function Report() {
           onClick={handleSubmit}
           disabled={!submitReady}
           className={cn(
-            "w-full h-[56px] label-caps font-bold transition-all",
-            "border-2"
+            "w-full h-[56px] label-caps font-bold border-2",
+            !submitReady && "cursor-not-allowed"
           )}
           style={
             submitReady
@@ -299,14 +299,17 @@ export default function Report() {
                   borderColor: "#e8ff00",
                   boxShadow: "4px 4px 0 rgba(232,255,0,0.4)",
                   letterSpacing: "0.14em",
-                  fontSize: "14px",
+                  fontSize: "13px",
+                  transition: "all 0.2s ease",
                 }
               : {
-                  background: "hsl(var(--muted))",
-                  color: "hsl(var(--muted-foreground))",
-                  borderColor: "hsl(var(--border))",
+                  background: "transparent",
+                  color: "#64748B",
+                  borderColor: "rgba(255,255,255,0.07)",
+                  boxShadow: "none",
                   letterSpacing: "0.14em",
-                  fontSize: "14px",
+                  fontSize: "13px",
+                  transition: "all 0.2s ease",
                 }
           }
         >
