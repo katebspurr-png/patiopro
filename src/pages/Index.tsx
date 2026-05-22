@@ -178,7 +178,7 @@ const Index = () => {
 
         {/* Bottom Drawer */}
         <div 
-          className={`absolute bottom-0 left-0 right-0 z-[1001] rounded-t-2xl shadow-[0_-4px_20px_rgba(0,0,0,0.3)] border-t-[1.5px] border-white/10 transition-all duration-300 ease-out text-white bg-foreground ${
+          className={`absolute bottom-0 left-0 right-0 z-[1001] rounded-t-2xl shadow-[0_-8px_32px_rgba(0,0,0,0.6)] border-t border-primary/30 transition-all duration-300 ease-out text-foreground bg-card ${
             drawerExpanded ? 'h-[65vh]' : 'h-[260px]'
           }`}
         >
