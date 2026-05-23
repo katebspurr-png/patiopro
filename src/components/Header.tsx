@@ -273,18 +273,21 @@ export function Header() {
             }}
             aria-expanded={pillOpen}
           >
-            <span className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground truncate">
-              <span className="text-foreground">{weather.temperature}°C</span>
-              <span className="mx-1.5 opacity-60">·</span>
-              <span className="uppercase">{weatherLabel}</span>
-              <span className="mx-1.5 opacity-60">·</span>
-              {weather.windSpeed} KM/H WIND
-              <span className="mx-1.5 opacity-60">·</span>
-              UV {Math.round(weather.uvIndex)}
+            <span
+              className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground flex items-center gap-0 overflow-x-auto whitespace-nowrap scrollbar-none"
+              style={{ fontFeatureSettings: '"tnum"' }}
+            >
+              <span className="text-foreground">{weather.temperature}°</span>
+              <span className="mx-1 opacity-60">·</span>
+              <span className="uppercase">{shortenWeatherLabel(weatherLabel || "")}</span>
+              <span className="mx-1 opacity-60">·</span>
+              <span>{weather.windSpeed} KM/H</span>
+              <span className="mx-1 opacity-60">·</span>
+              <span>UV {Math.round(weather.uvIndex)}</span>
               {sunset && (
                 <>
-                  <span className="mx-1.5 opacity-60">·</span>
-                  SUNSET {sunset}
+                  <span className="mx-1 opacity-60">·</span>
+                  <span>☀ {sunset}</span>
                 </>
               )}
             </span>
