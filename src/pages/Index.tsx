@@ -73,6 +73,12 @@ const Index = () => {
     });
     return { byPatioId, byName };
   }, [happyHours]);
+
+  const happyHourStatusMap = useMemo(
+    () => buildHappyHourStatusMap(happyHours),
+    [happyHours],
+  );
+
   
   const neighborhoods = useMemo(() => {
     const uniqueNeighborhoods = new Set<string>();
