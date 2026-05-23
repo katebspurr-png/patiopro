@@ -68,12 +68,14 @@ export function daysIncludesToday(days: string | null, now: Date = new Date()): 
       d = (d + 1) % 7;
     }
   }
-  // individual day mentions
-  const todayName = DAYS[today];
-  const longName = Object.entries(DAY_ALIASES).find(([, v]) => v === today && DAYS.includes(undefined as never) === false);
-  if (new RegExp(`\\b${todayName}\\w*\\b`).test(s)) return true;
-  return longName ? new RegExp(`\\b${longName[0]}\\b`).test(s) : false;
+  // individual day mentions: check any alias mapping to today
+  for (const [alias, idx] of Object.entries(DAY_ALIASES)) {
+    if (idx !== today) continue;
+    if (new RegExp(`\\b${alias}\\b`).test(s)) return true;
+  }
+  return false;
 }
+
 
 export type HappyHourState = "live" | "soon" | "today" | "none";
 
