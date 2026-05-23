@@ -62,6 +62,9 @@ function shortenWeatherLabel(label: string): string {
 
 export function Header() {
   const { isAdmin } = useUserRole();
+  const { data: savedLists = [] } = useSavedLists();
+  const savedCount = savedLists.length;
+
   const { weather } = useWeather();
   const navigate = useNavigate();
   const [now, setNow] = useState(() => new Date());
