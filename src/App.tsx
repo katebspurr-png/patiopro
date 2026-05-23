@@ -12,6 +12,7 @@ import Onboarding from "./pages/Onboarding";
 import BetaWelcome from "./pages/BetaWelcome";
 import Feedback from "./pages/Feedback";
 import AdminFeedback from "./pages/AdminFeedback";
+import AdminHappyHours from "./pages/AdminHappyHours";
 import NotFound from "./pages/NotFound";
 import Saved from "./pages/Saved";
 import SavedList from "./pages/SavedList";
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/report" element={<Report />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/feedback" element={<AdminFeedback />} />
+          <Route path="/admin/happy-hours" element={<AdminHappyHours />} />
           <Route path="/happy-hours" element={<HappyHours />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/saved" element={<Saved />} />

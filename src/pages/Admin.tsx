@@ -286,6 +286,19 @@ export default function Admin() {
 
           {/* Tools Tab */}
           <TabsContent value="tools" className="space-y-6">
+            {/* Moderation shortcuts */}
+            <Card className="p-4">
+              <h2 className="font-semibold mb-3">Moderation</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <Button variant="outline" onClick={() => navigate("/admin/happy-hours")}>
+                  Happy hour verification
+                </Button>
+                <Button variant="outline" onClick={() => navigate("/admin/feedback")}>
+                  Beta feedback inbox
+                </Button>
+              </div>
+            </Card>
+
             {/* Feature Flags */}
             <FeatureFlagToggles />
 
