@@ -274,7 +274,7 @@ export function Header() {
             aria-expanded={pillOpen}
           >
             <span
-              className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground flex items-center gap-0 overflow-x-auto whitespace-nowrap scrollbar-none"
+              className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground flex items-center gap-0 overflow-x-auto whitespace-nowrap scrollbar-hide"
               style={{ fontFeatureSettings: '"tnum"' }}
             >
               <span className="text-foreground">{weather.temperature}°</span>
