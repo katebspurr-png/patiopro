@@ -25,13 +25,24 @@ function parseTimeToMinutes(raw: string): number | null {
   return h * 60 + min;
 }
 
-/** Returns [startMin, endMin] from time_range like "4:00 PM - 6:00 PM" */
+/** Returns [startMin, endMin] from time_range like "4:00 PM - 6:00 PM", "4-6pm", "3pm-6pm & 9pm-close" */
 function parseTimeRange(range: string | null): [number, number] | null {
   if (!range) return null;
-  const parts = range.split(/[–-]/);
-  if (parts.length !== 2) return null;
-  const start = parseTimeToMinutes(parts[0]);
-  let end = parseTimeToMinutes(parts[1]);
+  // Take only the first sub-range if multiple are joined
+  const firstRange = range.split(/&|,|\s+and\s+/i)[0].trim();
+  const dashMatch = firstRange.match(/^(.+?)\s*[–-]\s*(.+?)$/);
+  if (!dashMatch) return null;
+  let [, leftRaw, rightRaw] = dashMatch;
+  leftRaw = leftRaw.trim();
+  rightRaw = rightRaw.trim().replace(/close/i, "11:59pm");
+  const ampmRe = /(am|pm)/i;
+  // If left has no am/pm but right does, inherit from right
+  if (!ampmRe.test(leftRaw) && ampmRe.test(rightRaw)) {
+    const m = rightRaw.match(ampmRe)!;
+    leftRaw = leftRaw + m[1].toLowerCase();
+  }
+  const start = parseTimeToMinutes(leftRaw);
+  let end = parseTimeToMinutes(rightRaw);
   if (start == null || end == null) return null;
   if (end <= start) end += 24 * 60; // wraps past midnight
   return [start, end];
