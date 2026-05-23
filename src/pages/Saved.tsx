@@ -194,7 +194,7 @@ export default function Saved() {
           </div>
         )}
 
-        {!loading && !showSignIn && (lists?.length ?? 0) > 0 && (
+        {!loading && (lists?.length ?? 0) > 0 && (
           <>
             <div>
               {lists!.map((l) => (
