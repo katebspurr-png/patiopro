@@ -360,7 +360,9 @@ const Index = () => {
                     score={(patio as any).sun_score_live ?? patio.sun_score ?? 50}
                     neighborhood={patio.neighborhood}
                     bestTime={patio.best_time_to_visit}
+                    happyHour={happyHourStatusMap[patio.id]}
                     onClick={() => navigate(`/patio/${patio.id}`)}
+
                   />
                 ))}
                 {filteredPatios.length === 0 && (
