@@ -211,7 +211,9 @@ export default function SavedList() {
                   score={p.sun_score ?? 50}
                   neighborhood={p.neighborhood}
                   bestTime={p.best_time_to_visit}
+                  happyHour={happyHourStatusMap[p.id]}
                   to={`/patio/${p.id}`}
+
                 />
                 <button
                   onClick={(e) => {
