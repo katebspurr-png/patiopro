@@ -17,9 +17,10 @@ interface Props {
 }
 
 export function SaveToCollectionSheet({ open, onClose, patioId, patioName }: Props) {
-  const { data: lists = [], isLoading, userId, authReady } = useSavedLists();
+  const { data: lists = [], isLoading } = useSavedLists();
   const { data: allItems = [] } = useAllListPatios();
   const toggle = useToggleListPatio();
+
   const [newOpen, setNewOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
