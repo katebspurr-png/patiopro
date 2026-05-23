@@ -26,6 +26,9 @@ export default function SavedList() {
   const remove = useToggleListPatio();
   const deleteList = useDeleteList();
   const rename = useRenameList();
+  const { data: happyHours } = useHappyHours();
+  const happyHourStatusMap = useMemo(() => buildHappyHourStatusMap(happyHours), [happyHours]);
+
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
