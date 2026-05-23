@@ -106,15 +106,9 @@ export function SaveToCollectionSheet({ open, onClose, patioId, patioName }: Pro
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {!authReady || isLoading ? (
+          {isLoading ? (
             <div className="py-10 text-center font-mono text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
               Loading…
-            </div>
-          ) : !userId ? (
-            <div className="px-5 py-8">
-              <p className="font-serif text-[14px] text-foreground">
-                Sign in to build collections that sync across devices.
-              </p>
             </div>
           ) : lists.length === 0 ? (
             <div className="px-5 py-8 text-center">
@@ -166,6 +160,7 @@ export function SaveToCollectionSheet({ open, onClose, patioId, patioName }: Pro
             </div>
           )}
         </div>
+
 
         {userId && (
           <div className="p-4" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
