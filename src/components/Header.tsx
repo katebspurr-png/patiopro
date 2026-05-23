@@ -194,6 +194,7 @@ export function Header() {
                     { to: "/report", title: "Sun Report", sub: "Drop a quick update" },
                     { to: "/happy-hours", title: "Happy Hours", sub: "Live deals on patios" },
                     { to: "/about", title: "About PatioPro", sub: "How sun scores work" },
+                    { to: "/beta-notes", title: "Beta release notes", sub: "What's working, what's coming" },
                     { to: "/feedback", title: "Send Feedback", sub: "Help shape PatioPro", beta: true },
                     { to: "/settings", title: "Settings", sub: "Notifications, location, account" },
                     ...(isAdmin ? [{ to: "/admin", title: "Admin", sub: "Manage patios" }] : []),
