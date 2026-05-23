@@ -25,6 +25,39 @@ function formatSunset(iso?: string) {
   return `${h}:${m.toString().padStart(2, "0")}`;
 }
 
+/** Shorten weather labels to fit dense pill */
+function shortenWeatherLabel(label: string): string {
+  const map: Record<string, string> = {
+    "clear sky": "CLEAR",
+    "mainly clear": "CLEAR",
+    "partly cloudy": "CLOUDY",
+    "overcast": "OVERCAST",
+    "fog": "FOG",
+    "rime fog": "FOG",
+    "light drizzle": "DRIZZLE",
+    "drizzle": "DRIZZLE",
+    "heavy drizzle": "DRIZZLE",
+    "light rain": "RAIN",
+    "rain": "RAIN",
+    "heavy rain": "RAIN",
+    "freezing rain": "FREEZING",
+    "heavy freezing rain": "FREEZING",
+    "light snow": "SNOW",
+    "snow": "SNOW",
+    "heavy snow": "SNOW",
+    "snow grains": "SNOW",
+    "light showers": "SHOWERS",
+    "showers": "SHOWERS",
+    "heavy showers": "SHOWERS",
+    "snow showers": "SNOW",
+    "heavy snow showers": "SNOW",
+    "thunderstorm": "STORM",
+    "thunderstorm w/ hail": "STORM",
+    "thunderstorm w/ heavy hail": "STORM",
+  };
+  return map[label.toLowerCase()] || label.toUpperCase();
+}
+
 export function Header() {
   const { isAdmin } = useUserRole();
   const { weather } = useWeather();
