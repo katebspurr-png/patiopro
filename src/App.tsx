@@ -12,6 +12,7 @@ import Onboarding from "./pages/Onboarding";
 import BetaWelcome from "./pages/BetaWelcome";
 import Feedback from "./pages/Feedback";
 import AdminFeedback from "./pages/AdminFeedback";
+import AdminHappyHours from "./pages/AdminHappyHours";
 import NotFound from "./pages/NotFound";
 import Saved from "./pages/Saved";
 import SavedList from "./pages/SavedList";
