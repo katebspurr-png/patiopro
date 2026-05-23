@@ -13,6 +13,9 @@ import {
   useToggleListPatio,
 } from "@/hooks/useSavedLists";
 import { usePatios } from "@/hooks/usePatios";
+import { useHappyHours } from "@/hooks/useHappyHours";
+import { buildHappyHourStatusMap } from "@/lib/happy-hour-status";
+
 
 export default function SavedList() {
   const { listId } = useParams<{ listId: string }>();
@@ -23,6 +26,9 @@ export default function SavedList() {
   const remove = useToggleListPatio();
   const deleteList = useDeleteList();
   const rename = useRenameList();
+  const { data: happyHours } = useHappyHours();
+  const happyHourStatusMap = useMemo(() => buildHappyHourStatusMap(happyHours), [happyHours]);
+
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
@@ -205,7 +211,9 @@ export default function SavedList() {
                   score={p.sun_score ?? 50}
                   neighborhood={p.neighborhood}
                   bestTime={p.best_time_to_visit}
+                  happyHour={happyHourStatusMap[p.id]}
                   to={`/patio/${p.id}`}
+
                 />
                 <button
                   onClick={(e) => {

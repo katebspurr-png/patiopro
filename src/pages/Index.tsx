@@ -21,6 +21,8 @@ import { useTimeOfDay } from "@/hooks/useTimeOfDay";
 import { useWeather } from "@/hooks/useWeather";
 import { ALLOWED_TAGS } from "@/lib/sun-profile";
 import { computeAllLiveScores, sortByLiveScore } from "@/lib/live-sun-score";
+import { buildHappyHourStatusMap } from "@/lib/happy-hour-status";
+
 
 const TAG_LABELS: Record<string, string> = {
   waterfront: "🌊 Waterfront",
@@ -71,6 +73,12 @@ const Index = () => {
     });
     return { byPatioId, byName };
   }, [happyHours]);
+
+  const happyHourStatusMap = useMemo(
+    () => buildHappyHourStatusMap(happyHours),
+    [happyHours],
+  );
+
   
   const neighborhoods = useMemo(() => {
     const uniqueNeighborhoods = new Set<string>();
@@ -124,16 +132,15 @@ const Index = () => {
       filtered = filtered.filter(p => favoriteIds.includes(p.id));
     }
     if (happyHourOnly) {
-      filtered = filtered.filter(p => 
-        happyHourMap.byPatioId[p.id] || happyHourMap.byName[p.name.toLowerCase()]
-      );
+      filtered = filtered.filter(p => happyHourStatusMap[p.id]?.state === "live");
     }
+
     if (shelteredOnly) {
       filtered = filtered.filter(p => (p as any).wind_exposure === 'sheltered');
     }
     
     return sortByLiveScore(filtered);
-  }, [patiosWithLiveScores, sunnyOnly, favoritesOnly, happyHourOnly, shelteredOnly, favoriteIds, selectedNeighborhood, searchQuery, selectedTags, happyHourMap]);
+  }, [patiosWithLiveScores, sunnyOnly, favoritesOnly, happyHourOnly, shelteredOnly, favoriteIds, selectedNeighborhood, searchQuery, selectedTags, happyHourStatusMap]);
 
   const handlePatioSelect = (patioId: string) => {
     setShowBestRightNow(false);
@@ -252,7 +259,7 @@ const Index = () => {
                         : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                     }`}
                   >
-                    Happy Hour
+                    🍻 Happy Hour Now
                   </button>
                   <button
                     onClick={() => setShelteredOnly(!shelteredOnly)}
@@ -302,9 +309,11 @@ const Index = () => {
                         score={(patio as any).sun_score_live ?? patio.sun_score ?? 50}
                         neighborhood={patio.neighborhood}
                         bestTime={patio.best_time_to_visit}
+                        happyHour={happyHourStatusMap[patio.id]}
                         onClick={() => navigate(`/patio/${patio.id}`)}
                       />
                     ))
+
                   )}
                 </div>
 
@@ -351,7 +360,9 @@ const Index = () => {
                     score={(patio as any).sun_score_live ?? patio.sun_score ?? 50}
                     neighborhood={patio.neighborhood}
                     bestTime={patio.best_time_to_visit}
+                    happyHour={happyHourStatusMap[patio.id]}
                     onClick={() => navigate(`/patio/${patio.id}`)}
+
                   />
                 ))}
                 {filteredPatios.length === 0 && (

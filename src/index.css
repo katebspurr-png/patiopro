@@ -164,6 +164,12 @@
   }
   .animate-pp-pulse { animation: pp-pulse 2s ease-in-out infinite; }
 
+  @keyframes hh-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.4; }
+  }
+
+
   /* Map pin pulse (top-3) */
   @keyframes pp-pin-pulse {
     0%, 100% { opacity: 1; }
