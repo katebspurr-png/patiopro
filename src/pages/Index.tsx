@@ -259,7 +259,7 @@ const Index = () => {
                         : "bg-white/10 text-white/50 border border-white/10 hover:bg-white/15"
                     }`}
                   >
-                    Happy Hour
+                    🍻 Happy Hour Now
                   </button>
                   <button
                     onClick={() => setShelteredOnly(!shelteredOnly)}
