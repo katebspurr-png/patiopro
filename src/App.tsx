@@ -9,6 +9,7 @@ import Report from "./pages/Report";
 import Admin from "./pages/Admin";
 import HappyHours from "./pages/HappyHours";
 import Onboarding from "./pages/Onboarding";
+import BetaWelcome from "./pages/BetaWelcome";
 import Feedback from "./pages/Feedback";
 import AdminFeedback from "./pages/AdminFeedback";
 import NotFound from "./pages/NotFound";
@@ -27,6 +28,8 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/beta-welcome" element={<BetaWelcome />} />
+          <Route path="/beta-notes" element={<BetaWelcome />} />
           <Route path="/patio/:id" element={<PatioDetail />} />
           <Route path="/report" element={<Report />} />
           <Route path="/admin" element={<Admin />} />

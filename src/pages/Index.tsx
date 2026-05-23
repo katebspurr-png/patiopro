@@ -39,9 +39,12 @@ const TAG_LABELS: Record<string, string> = {
 const Index = () => {
   const navigate = useNavigate();
 
-  // First-run onboarding gate
+  // First-run beta welcome + onboarding gate
   useEffect(() => {
-    if (typeof window !== "undefined" && localStorage.getItem("patiopro-onboarded-v1") !== "1") {
+    if (typeof window === "undefined") return;
+    if (localStorage.getItem("patiopro.beta_welcome_seen") !== "1") {
+      navigate("/beta-welcome", { replace: true });
+    } else if (localStorage.getItem("patiopro-onboarded-v1") !== "1") {
       navigate("/onboarding", { replace: true });
     }
   }, [navigate]);
