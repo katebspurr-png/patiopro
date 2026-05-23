@@ -232,7 +232,7 @@ export default function HappyHours() {
                         className="font-mono text-[10px] font-bold tracking-[0.1em]"
                         style={{ color: "#e8ff00" }}
                       >
-                        STARTS IN {minutesUntilStart} MIN
+                        STARTS IN {minutesUntilStart}M
                       </span>
                     </div>
                   )}
