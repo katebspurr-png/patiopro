@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { ChevronLeft, MapPin, Phone, Globe, Instagram, Clock, Navigation, Sun, Wind, Droplets, Heart } from "lucide-react";
 import { DatestampPill } from "@/components/DatestampPill";
 import { TodaysSunBars } from "@/components/TodaysSunBars";
@@ -338,24 +338,26 @@ export default function PatioDetail() {
       )}
 
       {/* Happy Hour */}
-      {happyHour && (
-        <div className="px-5 py-4 border-b border-border">
-          <p className="text-[11px] uppercase tracking-wider font-bold mb-2 text-foreground">Happy hour</p>
+      {happyHour && happyHour.status !== "tbc" && (
+        <Link
+          to={`/happy-hours?venue=${encodeURIComponent(happyHour.venue_name)}`}
+          className="block px-5 py-4 border-b border-border hover:bg-white/[0.02] transition-colors"
+        >
+          <p className="text-[11px] uppercase tracking-wider font-bold mb-2 text-foreground">🍻 Happy hour</p>
           <div className="bg-primary/10 rounded-lg px-4 py-3 space-y-1.5">
-            {happyHour.days && (
-              <p className="text-[14px] font-medium text-foreground/80">{happyHour.days}</p>
-            )}
-            {happyHour.time_range && (
-              <p className="text-[14px] text-primary font-medium">{happyHour.time_range}</p>
-            )}
-            {happyHour.details && (
-              <p className="text-[13px] text-muted-foreground">{happyHour.details}</p>
+            <p className="text-[14px] font-medium text-foreground/80">
+              {[happyHour.days, happyHour.time_range].filter(Boolean).join(" · ")}
+            </p>
+            {(happyHour.deal || happyHour.full_details || happyHour.details) && (
+              <p className="text-[13px] text-muted-foreground">
+                {happyHour.deal || happyHour.full_details || happyHour.details}
+              </p>
             )}
             {happyHour.needs_verification && (
               <p className="text-[11px] text-muted-foreground italic mt-1">Details may have changed — check with the venue.</p>
             )}
           </div>
-        </div>
+        </Link>
       )}
 
       <div className="px-5 py-4 border-b border-border space-y-3">

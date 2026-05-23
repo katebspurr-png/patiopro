@@ -117,7 +117,12 @@ export type Database = {
           address: string | null
           created_at: string
           days: string | null
+          deal: string | null
           details: string | null
+          end_time: string | null
+          focus: string | null
+          full_details: string | null
+          has_patio: boolean
           id: string
           instagram: string | null
           is_active: boolean
@@ -125,16 +130,25 @@ export type Database = {
           neighborhood: string | null
           patio_id: string | null
           phone: string | null
+          price: string | null
+          start_time: string | null
+          status: string
           time_range: string | null
           updated_at: string
           venue_name: string
+          vibe: string | null
           website: string | null
         }
         Insert: {
           address?: string | null
           created_at?: string
           days?: string | null
+          deal?: string | null
           details?: string | null
+          end_time?: string | null
+          focus?: string | null
+          full_details?: string | null
+          has_patio?: boolean
           id?: string
           instagram?: string | null
           is_active?: boolean
@@ -142,16 +156,25 @@ export type Database = {
           neighborhood?: string | null
           patio_id?: string | null
           phone?: string | null
+          price?: string | null
+          start_time?: string | null
+          status?: string
           time_range?: string | null
           updated_at?: string
           venue_name: string
+          vibe?: string | null
           website?: string | null
         }
         Update: {
           address?: string | null
           created_at?: string
           days?: string | null
+          deal?: string | null
           details?: string | null
+          end_time?: string | null
+          focus?: string | null
+          full_details?: string | null
+          has_patio?: boolean
           id?: string
           instagram?: string | null
           is_active?: boolean
@@ -159,9 +182,13 @@ export type Database = {
           neighborhood?: string | null
           patio_id?: string | null
           phone?: string | null
+          price?: string | null
+          start_time?: string | null
+          status?: string
           time_range?: string | null
           updated_at?: string
           venue_name?: string
+          vibe?: string | null
           website?: string | null
         }
         Relationships: [

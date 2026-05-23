@@ -6,7 +6,9 @@ export interface HappyHour {
   venue_name: string;
   neighborhood: string | null;
   days: string | null;
+  /** Legacy display string like "4PM–6PM" — prefer start_time / end_time */
   time_range: string | null;
+  /** Legacy long text — prefer full_details */
   details: string | null;
   address: string | null;
   phone: string | null;
@@ -15,6 +17,16 @@ export interface HappyHour {
   patio_id: string | null;
   needs_verification: boolean;
   is_active: boolean;
+  // Structured fields (post real-data import)
+  start_time: string | null;  // "16:00:00"
+  end_time: string | null;    // "18:00:00"
+  deal: string | null;
+  full_details: string | null;
+  focus: string | null;
+  price: string | null;
+  vibe: string | null;
+  has_patio: boolean;
+  status: "confirmed" | "tbc" | "draft" | string;
 }
 
 export function useHappyHours() {
@@ -28,7 +40,7 @@ export function useHappyHours() {
         .order("venue_name");
 
       if (error) throw error;
-      return data as HappyHour[];
+      return data as unknown as HappyHour[];
     },
   });
 }
@@ -46,7 +58,7 @@ export function useHappyHourByPatioId(patioId: string | undefined) {
         .maybeSingle();
 
       if (error) throw error;
-      return data as HappyHour | null;
+      return data as unknown as HappyHour | null;
     },
     enabled: !!patioId,
   });
