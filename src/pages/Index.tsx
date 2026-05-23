@@ -132,10 +132,9 @@ const Index = () => {
       filtered = filtered.filter(p => favoriteIds.includes(p.id));
     }
     if (happyHourOnly) {
-      filtered = filtered.filter(p => 
-        happyHourMap.byPatioId[p.id] || happyHourMap.byName[p.name.toLowerCase()]
-      );
+      filtered = filtered.filter(p => happyHourStatusMap[p.id]?.state === "live");
     }
+
     if (shelteredOnly) {
       filtered = filtered.filter(p => (p as any).wind_exposure === 'sheltered');
     }
