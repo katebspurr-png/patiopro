@@ -17,9 +17,10 @@ interface Props {
 }
 
 export function SaveToCollectionSheet({ open, onClose, patioId, patioName }: Props) {
-  const { data: lists = [], isLoading, userId, authReady } = useSavedLists();
+  const { data: lists = [], isLoading } = useSavedLists();
   const { data: allItems = [] } = useAllListPatios();
   const toggle = useToggleListPatio();
+
   const [newOpen, setNewOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -105,15 +106,9 @@ export function SaveToCollectionSheet({ open, onClose, patioId, patioName }: Pro
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          {!authReady || isLoading ? (
+          {isLoading ? (
             <div className="py-10 text-center font-mono text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
               Loading…
-            </div>
-          ) : !userId ? (
-            <div className="px-5 py-8">
-              <p className="font-serif text-[14px] text-foreground">
-                Sign in to build collections that sync across devices.
-              </p>
             </div>
           ) : lists.length === 0 ? (
             <div className="px-5 py-8 text-center">
@@ -166,23 +161,23 @@ export function SaveToCollectionSheet({ open, onClose, patioId, patioName }: Pro
           )}
         </div>
 
-        {userId && (
-          <div className="p-4" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
-            <button
-              type="button"
-              onClick={() => setNewOpen(true)}
-              className="w-full flex items-center justify-center gap-2 py-3 font-mono uppercase tracking-[0.14em] text-[12px]"
-              style={{
-                border: "2px dashed rgba(255,255,255,0.18)",
-                color: "#e8ff00",
-                background: "transparent",
-              }}
-            >
-              <Plus className="h-4 w-4" />
-              New collection
-            </button>
-          </div>
-        )}
+
+        <div className="p-4" style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+          <button
+            type="button"
+            onClick={() => setNewOpen(true)}
+            className="w-full flex items-center justify-center gap-2 py-3 font-mono uppercase tracking-[0.14em] text-[12px]"
+            style={{
+              border: "2px dashed rgba(255,255,255,0.18)",
+              color: "#e8ff00",
+              background: "transparent",
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            New collection
+          </button>
+        </div>
+
       </div>
 
       <NewCollectionModal

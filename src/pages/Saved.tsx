@@ -87,7 +87,7 @@ function ListCard({
 }
 
 export default function Saved() {
-  const { data: lists, isLoading, userId, authReady } = useSavedLists();
+  const { data: lists, isLoading } = useSavedLists();
   const { data: allItems } = useAllListPatios();
   const { data: patios } = usePatios();
   const [newOpen, setNewOpen] = useState(false);
@@ -106,7 +106,6 @@ export default function Saved() {
       if (!m[it.list_id]) m[it.list_id] = [];
       m[it.list_id].push(p);
     });
-    // sort each list by sun_score desc for preview consistency
     Object.values(m).forEach((arr) =>
       arr.sort((a, b) => (b.sun_score ?? 0) - (a.sun_score ?? 0)),
     );
@@ -119,9 +118,9 @@ export default function Saved() {
     return set.size;
   }, [allItems]);
 
-  const loading = isLoading || !authReady;
-  const showSignIn = authReady && !userId;
-  const isEmpty = !loading && !showSignIn && (lists?.length ?? 0) === 0;
+  const loading = isLoading;
+  const isEmpty = !loading && (lists?.length ?? 0) === 0;
+
 
   return (
     <div className="min-h-screen pb-16" style={{ background: "#040A14" }}>
@@ -158,19 +157,7 @@ export default function Saved() {
           </div>
         )}
 
-        {showSignIn && (
-          <div
-            className="p-5 text-center"
-            style={{ background: "#0D1829", border: "1px solid rgba(255,255,255,0.07)" }}
-          >
-            <p className="font-display italic font-bold text-[20px] text-foreground mb-2">
-              Sign in to collect.
-            </p>
-            <p className="font-serif text-[13px] text-muted-foreground leading-snug">
-              Collections sync across devices once you're signed in.
-            </p>
-          </div>
-        )}
+
 
         {isEmpty && (
           <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -207,7 +194,7 @@ export default function Saved() {
           </div>
         )}
 
-        {!loading && !showSignIn && (lists?.length ?? 0) > 0 && (
+        {!loading && (lists?.length ?? 0) > 0 && (
           <>
             <div>
               {lists!.map((l) => (
