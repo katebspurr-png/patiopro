@@ -1,12 +1,45 @@
-import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import { toast } from "sonner";
+
+// ---------------------------------------------------------------------------
+// Local-storage Saved Collections (beta)
+//
+// TODO(auth-migration): When Supabase Auth ships post-beta, on first sign-in:
+//   1. Read patiopro.collections.v1 from localStorage.
+//   2. Batch-upsert into `saved_lists` + `saved_list_patios` (preserve order
+//      via `added_at`, accent_color from `accent`).
+//   3. On success, clear the localStorage key.
+//   4. Show one-time toast: "We brought your X collections with you."
+// ---------------------------------------------------------------------------
 
 export type ListAccent = "acid" | "mixed" | "sky";
 
+export const accentHex: Record<ListAccent, string> = {
+  acid: "#e8ff00",
+  mixed: "#FB923C",
+  sky: "#38BDF8",
+};
+
+const STORAGE_KEY = "patiopro.collections.v1";
+const STORAGE_VERSION = 1 as const;
+
+export interface LocalCollection {
+  id: string;
+  name: string;
+  accent: ListAccent;
+  patioIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface CollectionsStore {
+  collections: LocalCollection[];
+  version: typeof STORAGE_VERSION;
+}
+
+// Legacy-compat shape so existing components continue to compile.
 export interface SavedList {
   id: string;
-  user_id: string;
   name: string;
   accent_color: ListAccent;
   created_at: string;
@@ -19,168 +52,217 @@ export interface SavedListPatio {
   added_at: string;
 }
 
-export const accentHex: Record<ListAccent, string> = {
-  acid: "#e8ff00",
-  mixed: "#FB923C",
-  sky: "#38BDF8",
-};
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const sb = supabase as any;
-
-export function useCurrentUserId() {
-  const [userId, setUserId] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUserId(data.user?.id ?? null);
-      setReady(true);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => {
-      setUserId(session?.user?.id ?? null);
-    });
-    return () => listener.subscription.unsubscribe();
-  }, []);
-  return { userId, ready };
+function toSavedList(c: LocalCollection): SavedList {
+  return {
+    id: c.id,
+    name: c.name,
+    accent_color: c.accent,
+    created_at: c.createdAt,
+    updated_at: c.updatedAt,
+  };
 }
+
+// ---- storage helpers -------------------------------------------------------
+
+let storageWarned = false;
+
+function safeRead(): CollectionsStore {
+  if (typeof window === "undefined") return { collections: [], version: STORAGE_VERSION };
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { collections: [], version: STORAGE_VERSION };
+    const parsed = JSON.parse(raw) as Partial<CollectionsStore>;
+    if (!parsed || !Array.isArray(parsed.collections)) {
+      return { collections: [], version: STORAGE_VERSION };
+    }
+    return { collections: parsed.collections, version: STORAGE_VERSION };
+  } catch {
+    return { collections: [], version: STORAGE_VERSION };
+  }
+}
+
+function safeWrite(store: CollectionsStore) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    if (!storageWarned) {
+      storageWarned = true;
+      toast("Saved Patios won't persist in private browsing.");
+    }
+  }
+}
+
+// ---- in-memory store with subscribers --------------------------------------
+
+let state: CollectionsStore = safeRead();
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const l of listeners) l();
+}
+
+function setState(updater: (s: CollectionsStore) => CollectionsStore) {
+  state = updater(state);
+  safeWrite(state);
+  emit();
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+}
+
+function getSnapshot() {
+  return state;
+}
+
+function getServerSnapshot() {
+  return { collections: [], version: STORAGE_VERSION } as CollectionsStore;
+}
+
+function useStore() {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+// ---- public hooks ----------------------------------------------------------
 
 export function useSavedLists() {
-  const { userId, ready } = useCurrentUserId();
-  const query = useQuery({
-    queryKey: ["saved_lists", userId],
-    enabled: ready && !!userId,
-    queryFn: async () => {
-      const { data, error } = await sb
-        .from("saved_lists")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as SavedList[];
-    },
-  });
-  return { ...query, userId, authReady: ready };
-}
-
-export function useAllListPatios() {
-  const { userId, ready } = useCurrentUserId();
-  return useQuery({
-    queryKey: ["saved_list_patios", userId],
-    enabled: ready && !!userId,
-    queryFn: async () => {
-      const { data, error } = await sb
-        .from("saved_list_patios")
-        .select("list_id, patio_id, added_at");
-      if (error) throw error;
-      return (data ?? []) as SavedListPatio[];
-    },
-  });
-}
-
-export function useListPatios(listId: string | undefined) {
-  return useQuery({
-    queryKey: ["saved_list_patios", "list", listId],
-    enabled: !!listId,
-    queryFn: async () => {
-      const { data, error } = await sb
-        .from("saved_list_patios")
-        .select("list_id, patio_id, added_at")
-        .eq("list_id", listId)
-        .order("added_at", { ascending: false });
-      if (error) throw error;
-      return (data ?? []) as SavedListPatio[];
-    },
-  });
+  const s = useStore();
+  // newest first (matches previous Supabase ordering)
+  const data = [...s.collections]
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+    .map(toSavedList);
+  return { data, isLoading: false } as const;
 }
 
 export function useSavedList(listId: string | undefined) {
-  return useQuery({
-    queryKey: ["saved_list", listId],
-    enabled: !!listId,
-    queryFn: async () => {
-      const { data, error } = await sb
-        .from("saved_lists")
-        .select("*")
-        .eq("id", listId)
-        .maybeSingle();
-      if (error) throw error;
-      return data as SavedList | null;
+  const s = useStore();
+  const c = listId ? s.collections.find((x) => x.id === listId) : undefined;
+  return { data: c ? toSavedList(c) : null, isLoading: false } as const;
+}
+
+export function useAllListPatios() {
+  const s = useStore();
+  const data: SavedListPatio[] = [];
+  for (const c of s.collections) {
+    c.patioIds.forEach((pid, idx) => {
+      data.push({
+        list_id: c.id,
+        patio_id: pid,
+        // synthesize a stable added_at so ordering is preserved
+        added_at: new Date(
+          new Date(c.createdAt).getTime() + idx
+        ).toISOString(),
+      });
+    });
+  }
+  return { data, isLoading: false } as const;
+}
+
+export function useListPatios(listId: string | undefined) {
+  const s = useStore();
+  const c = listId ? s.collections.find((x) => x.id === listId) : undefined;
+  const data: SavedListPatio[] = c
+    ? c.patioIds.map((pid, idx) => ({
+        list_id: c.id,
+        patio_id: pid,
+        added_at: new Date(new Date(c.createdAt).getTime() + idx).toISOString(),
+      }))
+    : [];
+  return { data, isLoading: false } as const;
+}
+
+// ---- mutations: expose { mutateAsync, isPending } -------------------------
+
+function useMut<TArgs, TRet>(fn: (a: TArgs) => Promise<TRet> | TRet) {
+  const [isPending, setPending] = useState(false);
+  const mutateAsync = useCallback(
+    async (args: TArgs) => {
+      setPending(true);
+      try {
+        const r = await fn(args);
+        return r;
+      } finally {
+        setPending(false);
+      }
     },
-  });
+    [fn]
+  );
+  return { mutateAsync, isPending };
+}
+
+function newId() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `c_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
 export function useCreateList() {
-  const qc = useQueryClient();
-  const { userId } = useCurrentUserId();
-  return useMutation({
-    mutationFn: async ({ name, accent_color }: { name: string; accent_color: ListAccent }) => {
-      if (!userId) throw new Error("Sign in required");
-      const { data, error } = await sb
-        .from("saved_lists")
-        .insert({ name, accent_color, user_id: userId })
-        .select()
-        .single();
-      if (error) throw error;
-      return data as SavedList;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["saved_lists"] });
-    },
+  return useMut(async ({ name, accent_color }: { name: string; accent_color: ListAccent }) => {
+    const now = new Date().toISOString();
+    const c: LocalCollection = {
+      id: newId(),
+      name,
+      accent: accent_color,
+      patioIds: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    setState((s) => ({ ...s, collections: [c, ...s.collections] }));
+    return toSavedList(c);
   });
 }
 
 export function useDeleteList() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (listId: string) => {
-      const { error } = await sb.from("saved_lists").delete().eq("id", listId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["saved_lists"] });
-      qc.invalidateQueries({ queryKey: ["saved_list_patios"] });
-    },
+  return useMut(async (listId: string) => {
+    setState((s) => ({
+      ...s,
+      collections: s.collections.filter((c) => c.id !== listId),
+    }));
   });
 }
 
 export function useRenameList() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ listId, name }: { listId: string; name: string }) => {
-      const { error } = await sb.from("saved_lists").update({ name }).eq("id", listId);
-      if (error) throw error;
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["saved_lists"] }),
+  return useMut(async ({ listId, name }: { listId: string; name: string }) => {
+    setState((s) => ({
+      ...s,
+      collections: s.collections.map((c) =>
+        c.id === listId ? { ...c, name, updatedAt: new Date().toISOString() } : c
+      ),
+    }));
+  });
+}
+
+export function useUpdateListAccent() {
+  return useMut(async ({ listId, accent }: { listId: string; accent: ListAccent }) => {
+    setState((s) => ({
+      ...s,
+      collections: s.collections.map((c) =>
+        c.id === listId ? { ...c, accent, updatedAt: new Date().toISOString() } : c
+      ),
+    }));
   });
 }
 
 export function useToggleListPatio() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({
-      listId,
-      patioId,
-      add,
-    }: {
-      listId: string;
-      patioId: string;
-      add: boolean;
-    }) => {
-      if (add) {
-        const { error } = await sb
-          .from("saved_list_patios")
-          .insert({ list_id: listId, patio_id: patioId });
-        if (error && !String(error.message).toLowerCase().includes("duplicate")) throw error;
-      } else {
-        const { error } = await sb
-          .from("saved_list_patios")
-          .delete()
-          .eq("list_id", listId)
-          .eq("patio_id", patioId);
-        if (error) throw error;
-      }
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["saved_list_patios"] });
-    },
-  });
+  return useMut(
+    async ({ listId, patioId, add }: { listId: string; patioId: string; add: boolean }) => {
+      setState((s) => ({
+        ...s,
+        collections: s.collections.map((c) => {
+          if (c.id !== listId) return c;
+          const has = c.patioIds.includes(patioId);
+          let next = c.patioIds;
+          if (add && !has) next = [...c.patioIds, patioId];
+          else if (!add && has) next = c.patioIds.filter((p) => p !== patioId);
+          else return c;
+          return { ...c, patioIds: next, updatedAt: new Date().toISOString() };
+        }),
+      }));
+    }
+  );
 }
