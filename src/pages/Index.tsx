@@ -140,7 +140,7 @@ const Index = () => {
     }
     
     return sortByLiveScore(filtered);
-  }, [patiosWithLiveScores, sunnyOnly, favoritesOnly, happyHourOnly, shelteredOnly, favoriteIds, selectedNeighborhood, searchQuery, selectedTags, happyHourMap]);
+  }, [patiosWithLiveScores, sunnyOnly, favoritesOnly, happyHourOnly, shelteredOnly, favoriteIds, selectedNeighborhood, searchQuery, selectedTags, happyHourStatusMap]);
 
   const handlePatioSelect = (patioId: string) => {
     setShowBestRightNow(false);
