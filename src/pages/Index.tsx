@@ -21,6 +21,8 @@ import { useTimeOfDay } from "@/hooks/useTimeOfDay";
 import { useWeather } from "@/hooks/useWeather";
 import { ALLOWED_TAGS } from "@/lib/sun-profile";
 import { computeAllLiveScores, sortByLiveScore } from "@/lib/live-sun-score";
+import { buildHappyHourStatusMap } from "@/lib/happy-hour-status";
+
 
 const TAG_LABELS: Record<string, string> = {
   waterfront: "🌊 Waterfront",
