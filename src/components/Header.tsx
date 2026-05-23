@@ -189,15 +189,15 @@ export function Header() {
 
                 {/* Nav items */}
                 <nav className="flex flex-col overflow-y-auto">
-                  {[
-                    { to: "/saved", title: "Saved Patios", sub: "Your collections" },
+                  {([
+                    { to: "/saved", title: "Saved Patios", sub: "Your collections", badge: savedCount > 0 ? `${savedCount} ${savedCount === 1 ? "list" : "lists"}` : undefined },
                     { to: "/report", title: "Sun Report", sub: "Drop a quick update" },
                     { to: "/happy-hours", title: "Happy Hours", sub: "Live deals on patios" },
                     { to: "/about", title: "About PatioPro", sub: "How sun scores work" },
                     { to: "/feedback", title: "Send Feedback", sub: "Help shape PatioPro", beta: true },
                     { to: "/settings", title: "Settings", sub: "Notifications, location, account" },
                     ...(isAdmin ? [{ to: "/admin", title: "Admin", sub: "Manage patios" }] : []),
-                  ].map((item) => (
+                  ] as Array<{ to: string; title: string; sub: string; beta?: boolean; badge?: string }>).map((item) => (
                     <button
                       key={item.to}
                       type="button"
@@ -212,20 +212,34 @@ export function Header() {
                         <div className="font-display italic font-bold text-[20px] text-foreground leading-tight group-hover:text-primary transition-colors">
                           {item.title}
                         </div>
-                        {item.beta && (
-                          <span
-                            className="font-mono uppercase shrink-0"
-                            style={{
-                              fontSize: "9px",
-                              letterSpacing: "0.14em",
-                              padding: "2px 6px",
-                              background: "rgba(232,255,0,0.2)",
-                              color: "#e8ff00",
-                            }}
-                          >
-                            Beta
-                          </span>
-                        )}
+                        <div className="flex items-center gap-2 shrink-0">
+                          {item.badge && (
+                            <span
+                              className="font-mono uppercase"
+                              style={{
+                                fontSize: "10px",
+                                letterSpacing: "0.14em",
+                                color: "#64748B",
+                              }}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                          {item.beta && (
+                            <span
+                              className="font-mono uppercase"
+                              style={{
+                                fontSize: "9px",
+                                letterSpacing: "0.14em",
+                                padding: "2px 6px",
+                                background: "rgba(232,255,0,0.2)",
+                                color: "#e8ff00",
+                              }}
+                            >
+                              Beta
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div
                         className="font-sans-ui uppercase mt-1"
@@ -239,6 +253,7 @@ export function Header() {
                       </div>
                     </button>
                   ))}
+
                 </nav>
 
                 {/* Footer */}
