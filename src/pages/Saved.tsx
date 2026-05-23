@@ -87,7 +87,7 @@ function ListCard({
 }
 
 export default function Saved() {
-  const { data: lists, isLoading, userId, authReady } = useSavedLists();
+  const { data: lists, isLoading } = useSavedLists();
   const { data: allItems } = useAllListPatios();
   const { data: patios } = usePatios();
   const [newOpen, setNewOpen] = useState(false);
@@ -106,7 +106,6 @@ export default function Saved() {
       if (!m[it.list_id]) m[it.list_id] = [];
       m[it.list_id].push(p);
     });
-    // sort each list by sun_score desc for preview consistency
     Object.values(m).forEach((arr) =>
       arr.sort((a, b) => (b.sun_score ?? 0) - (a.sun_score ?? 0)),
     );
@@ -119,9 +118,9 @@ export default function Saved() {
     return set.size;
   }, [allItems]);
 
-  const loading = isLoading || !authReady;
-  const showSignIn = authReady && !userId;
-  const isEmpty = !loading && !showSignIn && (lists?.length ?? 0) === 0;
+  const loading = isLoading;
+  const isEmpty = !loading && (lists?.length ?? 0) === 0;
+
 
   return (
     <div className="min-h-screen pb-16" style={{ background: "#040A14" }}>
