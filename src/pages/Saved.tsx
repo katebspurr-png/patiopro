@@ -157,19 +157,7 @@ export default function Saved() {
           </div>
         )}
 
-        {showSignIn && (
-          <div
-            className="p-5 text-center"
-            style={{ background: "#0D1829", border: "1px solid rgba(255,255,255,0.07)" }}
-          >
-            <p className="font-display italic font-bold text-[20px] text-foreground mb-2">
-              Sign in to collect.
-            </p>
-            <p className="font-serif text-[13px] text-muted-foreground leading-snug">
-              Collections sync across devices once you're signed in.
-            </p>
-          </div>
-        )}
+
 
         {isEmpty && (
           <div className="flex flex-col items-center justify-center py-12 text-center">
