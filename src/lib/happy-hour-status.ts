@@ -1,10 +1,18 @@
 import type { HappyHour } from "@/hooks/useHappyHours";
 
-const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+const DAY_ALIASES: Record<string, number> = {
+  sun: 0, sunday: 0,
+  mon: 1, monday: 1,
+  tue: 2, tues: 2, tuesday: 2,
+  wed: 3, weds: 3, wednesday: 3,
+  thu: 4, thur: 4, thurs: 4, thursday: 4,
+  fri: 5, friday: 5,
+  sat: 6, saturday: 6,
+};
 
 function parseTimeToMinutes(raw: string): number | null {
   const s = raw.trim().toLowerCase().replace(/\s+/g, "");
-  const m = s.match(/^(\d{1,2})(?::(\d{2}))?(am|pm)?$/);
+  const m = s.match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?(am|pm)?$/);
   if (!m) return null;
   let h = parseInt(m[1], 10);
   const min = m[2] ? parseInt(m[2], 10) : 0;
@@ -15,7 +23,7 @@ function parseTimeToMinutes(raw: string): number | null {
   return h * 60 + min;
 }
 
-/** Parse "4-6pm", "3pm-6pm & 9pm-close", "4:00 PM - 6:00 PM" → [start, end] minutes */
+/** Legacy: parse "4-6pm", "3pm-6pm & 9pm-close" → [start, end] minutes. */
 export function parseTimeRange(range: string | null): [number, number] | null {
   if (!range) return null;
   const first = range.split(/&|,|\s+and\s+/i)[0].trim();
@@ -36,46 +44,62 @@ export function parseTimeRange(range: string | null): [number, number] | null {
   return [start, end];
 }
 
-const DAY_ALIASES: Record<string, number> = {
-  sun: 0, sunday: 0,
-  mon: 1, monday: 1,
-  tue: 2, tues: 2, tuesday: 2,
-  wed: 3, weds: 3, wednesday: 3,
-  thu: 4, thur: 4, thurs: 4, thursday: 4,
-  fri: 5, friday: 5,
-  sat: 6, saturday: 6,
-};
-
-/** Loose check whether the `days` string includes today */
-export function daysIncludesToday(days: string | null, now: Date = new Date()): boolean {
-  if (!days || !days.trim()) return true;
+/** Expand a days string ("Mon–Fri", "Daily", "Wed–Sun", "Mon") to day indices [0..6]. */
+export function expandDaysToIndices(days: string | null | undefined): number[] {
+  if (!days) return [];
   const s = days.toLowerCase().trim();
-  if (/(daily|every\s*day|7\s*days|all\s*week)/.test(s)) return true;
-  const today = now.getDay();
+  if (!s || s === "tbc") return [];
+  if (/(daily|every\s*day|7\s*days|all\s*week)/.test(s)) return [0, 1, 2, 3, 4, 5, 6];
 
-  // ranges like mon-fri, tue–sat
+  const set = new Set<number>();
+  // ranges first (mon–fri, tue-sat, wed–sun)
   const rangeRe = /([a-z]{3,9})\s*[–-]\s*([a-z]{3,9})/g;
   let m: RegExpExecArray | null;
+  let consumed = s;
   while ((m = rangeRe.exec(s)) !== null) {
     const a = DAY_ALIASES[m[1]];
     const b = DAY_ALIASES[m[2]];
     if (a == null || b == null) continue;
-    // walk from a forward through b
     let d = a;
     for (let i = 0; i < 8; i++) {
-      if (d === today) return true;
+      set.add(d);
       if (d === b) break;
       d = (d + 1) % 7;
     }
+    consumed = consumed.replace(m[0], " ");
   }
-  // individual day mentions: check any alias mapping to today
+  // standalone day mentions
   for (const [alias, idx] of Object.entries(DAY_ALIASES)) {
-    if (idx !== today) continue;
-    if (new RegExp(`\\b${alias}\\b`).test(s)) return true;
+    if (new RegExp(`\\b${alias}\\b`).test(consumed)) set.add(idx);
   }
-  return false;
+  return [...set].sort();
 }
 
+export function daysIncludesToday(days: string | null, now: Date = new Date()): boolean {
+  const idx = expandDaysToIndices(days);
+  if (idx.length === 0) return false;
+  return idx.includes(now.getDay());
+}
+
+/** Convert a "HH:MM" or "HH:MM:SS" Postgres time string to minutes since midnight. */
+function pgTimeToMinutes(t: string | null | undefined): number | null {
+  if (!t) return null;
+  const m = t.match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+}
+
+/** Returns [startMin, endMin] preferring structured start_time/end_time, falling back to time_range. */
+export function getHappyHourWindow(hh: HappyHour): [number, number] | null {
+  const s = pgTimeToMinutes(hh.start_time);
+  const e0 = pgTimeToMinutes(hh.end_time);
+  if (s != null && e0 != null) {
+    let e = e0;
+    if (e <= s) e += 24 * 60; // crosses midnight (e.g. Bar Sofia 20:00–00:00)
+    return [s, e];
+  }
+  return parseTimeRange(hh.time_range);
+}
 
 export type HappyHourState = "live" | "soon" | "today" | "none";
 
@@ -85,7 +109,7 @@ export interface HappyHourStatus {
   startsInMin?: number;
   /** "6PM" — end of current live window */
   endLabel?: string;
-  /** "4–6PM" — formatted range for the today display */
+  /** "4–6PM" — formatted range */
   rangeLabel?: string;
 }
 
@@ -98,33 +122,55 @@ function fmt12(min: number): string {
   return mm === 0 ? `${h}${ampm}` : `${h}:${mm.toString().padStart(2, "0")}${ampm}`;
 }
 
+/** Strip the AM/PM from the start when both halves match (e.g. "4PM–6PM" → "4–6PM"). */
+function compactRange(start: number, end: number): string {
+  const a = fmt12(start);
+  const b = fmt12(end);
+  const aSuffix = a.endsWith("AM") ? "AM" : "PM";
+  const bSuffix = b.endsWith("AM") ? "AM" : "PM";
+  if (aSuffix === bSuffix) return `${a.slice(0, -2)}–${b}`;
+  return `${a}–${b}`;
+}
+
 export function getHappyHourStatus(
   hh: HappyHour | null | undefined,
   now: Date = new Date()
 ): HappyHourStatus {
   if (!hh) return { state: "none" };
-  const range = parseTimeRange(hh.time_range);
-  if (!range) return { state: "none" };
-  if (!daysIncludesToday(hh.days, now)) return { state: "none" };
+  if (hh.status === "tbc") return { state: "none" };
 
-  const [start, end] = range;
+  const win = getHappyHourWindow(hh);
+  if (!win) return { state: "none" };
+
+  const dayIdx = expandDaysToIndices(hh.days);
+  const today = now.getDay();
+  const yesterday = (today + 6) % 7;
+  if (dayIdx.length === 0) return { state: "none" };
+
+  const [start, end] = win;
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const rangeLabel = `${fmt12(start)}–${fmt12(end)}`.replace(/PM–/, "–").replace(/AM–/, "–");
+  const rangeLabel = compactRange(start, end);
 
-  if (nowMin >= start && nowMin < end) {
-    return { state: "live", endLabel: fmt12(end), rangeLabel };
+  // Live if today's window contains now, OR yesterday's window wraps into today
+  if (dayIdx.includes(today) && nowMin >= start && nowMin < end) {
+    return { state: "live", endLabel: fmt12(end % (24 * 60)), rangeLabel };
   }
+  if (end > 24 * 60 && dayIdx.includes(yesterday) && nowMin + 24 * 60 < end) {
+    return { state: "live", endLabel: fmt12(end % (24 * 60)), rangeLabel };
+  }
+
+  if (!dayIdx.includes(today)) {
+    return { state: "today", rangeLabel };
+  }
+
   const delta = start - nowMin;
   if (delta > 0 && delta <= 120) {
     return { state: "soon", startsInMin: delta, rangeLabel };
   }
-  if (delta > 120 || nowMin >= end) {
-    return { state: "today", startsInMin: Math.max(0, delta), rangeLabel };
-  }
-  return { state: "today", rangeLabel };
+  return { state: "today", startsInMin: Math.max(0, delta), rangeLabel };
 }
 
-/** Build a fast lookup map keyed by patio_id. Picks the most relevant HH for today per patio. */
+/** Build a fast lookup keyed by patio_id. Picks the most relevant HH per patio. */
 export function buildHappyHourStatusMap(
   happyHours: HappyHour[] | undefined,
   now: Date = new Date()
